@@ -1,1 +1,1128 @@
-<h1>Loading League Hub...</h1>
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The League</title>
+<style>
+  :root{--bg:#090d16;--c:#111827;--c2:#182234;--i:#1e293b;--b:#2d3b52;--t:#f8fafc;--m:#94a3b8;--g:#10b981;--g2:rgba(16,185,129,.15);--r:#ef4444;--r2:rgba(239,68,68,.15);--a:#f59e0b;--a2:rgba(245,158,11,.15);--bl:#3b82f6;--sh:0 8px 24px rgba(0,0,0,.35)}
+  body.light{--bg:#f1f5f9;--c:#ffffff;--c2:#f8fafc;--i:#f1f5f9;--b:#cbd5e1;--t:#0f172a;--m:#475569;--g:#059669;--g2:rgba(5,150,105,.12);--r:#dc2626;--r2:rgba(220,38,38,.1);--a:#d97706;--a2:rgba(217,119,6,.12);--bl:#2563eb;--sh:0 4px 16px rgba(15,23,42,.07)}
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--t);padding:18px;max-width:1460px;margin:0 auto;font-size:14px;line-height:1.45;transition:background .2s,color .2s}
+  .card{background:var(--c);border:1px solid var(--b);border-radius:14px;padding:18px;margin-bottom:16px;box-shadow:var(--sh)}
+  .subcard{background:var(--c2);border:1px solid var(--b);border-radius:10px;padding:12px}
+  .row{display:flex;flex-wrap:wrap;gap:10px;align-items:center} .btw{justify-content:space-between}
+  button{background:var(--i);color:var(--t);border:1px solid var(--b);padding:7px 13px;border-radius:8px;cursor:pointer;font-weight:600;font-size:13px;transition:all .15s}
+  button:hover{border-color:var(--m)}
+  button.pri{background:var(--g);color:#fff;border-color:var(--g)} button.blu{background:var(--bl);color:#fff;border-color:var(--bl)}
+  button.sel{border-color:var(--g);background:var(--g2);color:var(--g)}
+  button.tab{background:none;border:none;border-bottom:3px solid transparent;border-radius:0;color:var(--m);padding:10px 15px;font-size:13.5px}
+  button.tab.act{color:var(--g);border-bottom-color:var(--g)}
+  input,select{background:var(--i);color:var(--t);border:1px solid var(--b);padding:7px 10px;border-radius:8px;font-size:13px}
+  input:focus,select:focus{outline:none;border-color:var(--g)}
+  input[type=number]::-webkit-inner-spin-button,input[type=number]::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
+  input[type=number]{-moz-appearance:textfield}
+  .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin-bottom:16px}
+  .kpi{background:var(--c);border:1px solid var(--b);border-radius:12px;padding:15px;box-shadow:var(--sh)}
+  .kpi b{font-size:1.5rem;display:block;margin:4px 0;letter-spacing:-.02em}
+  table{width:100%;border-collapse:collapse;font-size:13px}
+  th,td{padding:9px 10px;border-bottom:1px solid var(--b);text-align:left}
+  th{color:var(--m);font-size:11px;text-transform:uppercase;letter-spacing:.04em;background:var(--c2)}
+  tr:hover td{background:var(--c2)}
+  .num{text-align:right;font-variant-numeric:tabular-nums} .pos{color:var(--g);font-weight:700} .neg{color:var(--r);font-weight:700} .mut{color:var(--m);font-size:12px}
+  .scr{overflow-x:auto} .grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:16px}
+  .grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:14px}
+  .bdg{display:inline-block;padding:2px 8px;border-radius:999px;font-size:11px;font-weight:700}
+  .bdg.g{background:var(--g2);color:var(--g)} .bdg.a{background:var(--a2);color:var(--a)} .bdg.r{background:var(--r2);color:var(--r)} .bdg.m{background:var(--i);color:var(--m)}
+  .av{width:28px;height:28px;border-radius:50%;background:var(--bl);color:#fff;display:inline-flex;align-items:center;justify-content:center;font-weight:700;font-size:11px;margin-right:8px}
+  .bar{height:6px;background:var(--i);border-radius:99px;overflow:hidden;margin-top:4px} .bar>div{height:100%;background:var(--g)}
+  .b-row{display:flex;justify-content:space-between;align-items:center;padding:5px 8px;border-radius:6px;margin-top:4px;background:var(--c);font-size:12.5px}
+
+  .modal-bg{position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(9,13,22,.82);backdrop-filter:blur(5px);display:flex;align-items:center;justify-content:center;z-index:99999;padding:20px}
+  .modal{background:var(--c);border:2px solid var(--g);border-radius:16px;padding:22px;max-width:640px;width:100%;max-height:88vh;overflow-y:auto;box-shadow:0 24px 60px rgba(0,0,0,.75)}
+  .mgr-link{cursor:pointer;text-decoration:underline dotted var(--m);text-underline-offset:3px}
+  .mgr-link:hover{color:var(--g)}
+</style>
+</head><body><div id="app"></div><input type="file" id="imp" accept=".json" hidden>
+<script type="application/json" id="embedded-state">{"init":true,"cfg":{"name":"The League","years":5,"teams":10,"dues":100,"yr0":2024,"espnId":"545174524","s2":"","swid":""},"mgrs":[{"mgr":"James","team":"Ezekiel Elliot 25:17","espnTeamId":1},{"mgr":"Bethany","team":"Cobra Kyler","espnTeamId":2},{"mgr":"Brian","team":"Cream of Sum Monangai","espnTeamId":3},{"mgr":"Dan","team":"mediocre at best ","espnTeamId":4},{"mgr":"Jerrod","team":"Etienne phone home","espnTeamId":5},{"mgr":"Jon","team":"Zeyore","espnTeamId":6},{"mgr":"Matt","team":"Playing from behind","espnTeamId":7},{"mgr":"Nate","team":"Nate's Computer Team","espnTeamId":8},{"mgr":"TJ","team":"TJ's Touchdown Thugs","espnTeamId":9},{"mgr":"Waldo","team":"I Dont Need to KnoW","espnTeamId":10}],"scores":{"2024":[{"win":10,"loss":3,"tie":0,"ovSeed":0,"w":[95.8,86.82,113.02,80.3,128.86,131.2,125.16,124.7,117.54,118.58,122.14,122.62,107.08,129.78,84.44,119.1,69.94]},{"win":6,"loss":7,"tie":0,"ovSeed":0,"w":[89.62,88.4,65.76,78.92,82.1,64.04,119.98,142.38,48.36,124.48,81.82,42,91.46,135.16,71.84,104.2,87.02]},{"win":8,"loss":5,"tie":0,"ovSeed":0,"w":[85.62,111.96,73.62,101.26,80.8,119.72,98.66,111.26,84.74,80.8,162.96,109.28,109.3,95.24,127.86,113.16,135.88]},{"win":7,"loss":6,"tie":0,"ovSeed":0,"w":[70.64,130.44,91.82,102.34,88.04,65.82,103.1,118.52,93.42,80.2,80.72,103.56,72.62,106.1,119.92,109.58,109.16]},{"win":5,"loss":8,"tie":0,"ovSeed":0,"w":[77.24,96.38,89.08,103.64,123.4,107.42,106.06,97.78,102.12,48.44,109.38,109.08,123.1,95.34,131.22,113.28,121.5]},{"win":4,"loss":9,"tie":0,"ovSeed":0,"w":[70.48,91.68,85.98,69.66,85.54,121.16,97.26,136.88,115.08,76.22,83.72,101.14,81.32,111.5,103.2,92.22,66.7]},{"win":7,"loss":6,"tie":0,"ovSeed":0,"w":[79.72,93.9,57.82,116.68,97.32,83.12,55.64,88.32,129.62,53.82,119.24,108.64,77.96,87.56,105.66,76.9,119.74]},{"win":5,"loss":8,"tie":0,"ovSeed":0,"w":[75.78,50.9,86.92,118.22,103.26,76.1,112.3,117.66,116.86,68.28,107.32,74.2,123.3,107.28,88.26,93.2,151.68]},{"win":7,"loss":6,"tie":0,"ovSeed":0,"w":[104.32,94.76,96.32,77.18,134.58,106.5,98.5,107.78,128.4,84,100.86,35.98,128.48,173.08,123.88,161.8,123.44]},{"win":6,"loss":7,"tie":0,"ovSeed":0,"w":[86.18,47.58,105.48,81,81.92,83.72,105.8,118.02,88.68,149.76,102.46,86.78,72.36,108.12,96.1,108.44,115.56]}],"2025":[{"win":7,"loss":6,"tie":0,"ovSeed":0,"w":[106.94,125.1,92.34,92.9,120.22,79.22,112.8,95.6,105.02,99.84,86.16,87.68,80.32,100.16,97.5,109.94,135.48]},{"win":4,"loss":9,"tie":0,"ovSeed":0,"w":[74.94,72.22,66.26,94.5,87.34,85.44,99.82,124.64,108,99.88,61.9,113.3,68.44,40.2,62.76,100.96,80.9]},{"win":4,"loss":9,"tie":0,"ovSeed":0,"w":[85.34,84.54,101.1,101.82,95.78,56.46,110.88,76.36,96.72,73.24,67.68,105,102.68,94.72,114.44,118.76,44.8]},{"win":5,"loss":8,"tie":0,"ovSeed":0,"w":[87.48,78,65.44,154.12,73.18,85.64,112.8,96.04,85.04,92.3,146.02,89.88,155.24,97.78,121.46,145.62,106.7]},{"win":8,"loss":5,"tie":0,"ovSeed":0,"w":[63.2,75.12,113.7,90.98,51.02,89.46,126.72,115.08,111.6,118.12,98,125.88,95.32,109.74,127.52,79.18,79.46]},{"win":8,"loss":5,"tie":0,"ovSeed":0,"w":[120.66,103.66,94.62,118.5,136.62,121.82,125.26,107.36,112.72,96,107.4,88.56,109.08,77.04,153.22,129.68,119.62]},{"win":5,"loss":8,"tie":0,"ovSeed":0,"w":[117.18,77.68,103.84,95.74,89.84,110.32,78.8,76.1,147.54,112.38,89.14,79.2,88.82,105.82,97.32,105.92,169.88]},{"win":9,"loss":4,"tie":0,"ovSeed":0,"w":[91.58,126.56,107.26,143.4,127.84,98.8,117.74,144.02,88.32,123.14,92.5,92.34,86.68,133.88,110.32,86.2,83.58]},{"win":11,"loss":2,"tie":0,"ovSeed":0,"w":[77.92,140.14,125.62,125.7,125.26,155.78,116.56,82.12,70.26,143.06,97.14,141.72,90.32,103.48,132.8,102.48,91.1]},{"win":4,"loss":9,"tie":0,"ovSeed":0,"w":[92.82,113.54,108.58,86.98,98.1,81.78,102.58,102.24,69.8,67.54,52.34,66.14,73.34,103.3,105.68,120.28,82.48]}],"2026":[{"win":5,"loss":8,"tie":0,"ovSeed":0,"w":[92.22,87.4,75.2,93.56,134.9,109.18,87.94,129.64,81.6,89.78,83.82,85.66,54.96,114.3,0,0,0]},{"win":3,"loss":10,"tie":0,"ovSeed":0,"w":[88.5,68.96,94.24,120.1,97.04,70.18,110.4,79.58,71.68,96.24,90.02,87.98,71.22,62.76,0,0,0]},{"win":5,"loss":8,"tie":0,"ovSeed":0,"w":[92.94,105.12,103.72,87.08,101.66,68.04,97.08,120.5,117.84,60.2,79.36,66.98,98.38,116.04,0,0,0]},{"win":8,"loss":5,"tie":0,"ovSeed":0,"w":[85.36,91.24,109.92,78.72,127.72,129.06,110.8,90.26,99.7,190.88,136.54,126.32,72.36,138.9,0,0,0]},{"win":6,"loss":7,"tie":0,"ovSeed":0,"w":[132.12,113.56,68.54,131.4,106.56,81.7,59.32,90.14,73.92,97.18,118.82,71.54,111.88,104.1,0,0,0]},{"win":5,"loss":8,"tie":0,"ovSeed":0,"w":[101.58,93.66,109.86,84.5,97,75.82,92.66,88.32,97.9,72.8,101.08,82.4,74.68,62.3,0,0,0]},{"win":6,"loss":7,"tie":0,"ovSeed":0,"w":[121.2,98.88,56.58,73.72,91.44,83.6,100.5,93.16,83.26,87.24,77.54,129.44,84.12,100.32,0,0,0]},{"win":11,"loss":2,"tie":0,"ovSeed":0,"w":[136.04,125.78,154.34,125.96,141.36,119.42,101.08,113.1,106.18,148.52,91.44,146.34,103.08,120.08,0,0,0]},{"win":7,"loss":6,"tie":0,"ovSeed":0,"w":[73.02,73,101.62,115.12,95.2,80.12,121.18,142.7,119.4,68.5,85.76,111.54,109.46,109.08,0,0,0]},{"win":9,"loss":4,"tie":0,"ovSeed":0,"w":[142.04,90.96,137.06,110.88,91.46,74.68,91.02,96.88,102.06,97.46,106.6,134.1,119.58,103.38,0,0,0]}],"2027":[{"win":0,"loss":0,"tie":0,"ovSeed":0,"w":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]},{"win":0,"loss":0,"tie":0,"ovSeed":0,"w":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]},{"win":0,"loss":0,"tie":0,"ovSeed":0,"w":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]},{"win":0,"loss":0,"tie":0,"ovSeed":0,"w":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]},{"win":0,"loss":0,"tie":0,"ovSeed":0,"w":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]},{"win":0,"loss":0,"tie":0,"ovSeed":0,"w":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]},{"win":0,"loss":0,"tie":0,"ovSeed":0,"w":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]},{"win":0,"loss":0,"tie":0,"ovSeed":0,"w":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]},{"win":0,"loss":0,"tie":0,"ovSeed":0,"w":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]},{"win":0,"loss":0,"tie":0,"ovSeed":0,"w":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]}],"2028":[{"win":0,"loss":0,"tie":0,"ovSeed":0,"w":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]},{"win":0,"loss":0,"tie":0,"ovSeed":0,"w":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]},{"win":0,"loss":0,"tie":0,"ovSeed":0,"w":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]},{"win":0,"loss":0,"tie":0,"ovSeed":0,"w":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]},{"win":0,"loss":0,"tie":0,"ovSeed":0,"w":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]},{"win":0,"loss":0,"tie":0,"ovSeed":0,"w":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]},{"win":0,"loss":0,"tie":0,"ovSeed":0,"w":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]},{"win":0,"loss":0,"tie":0,"ovSeed":0,"w":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]},{"win":0,"loss":0,"tie":0,"ovSeed":0,"w":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]},{"win":0,"loss":0,"tie":0,"ovSeed":0,"w":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]}]},"stocks":[{"dt":"2026-12-18","tk":"SPY","q":0.82906,"b":603.09,"c":727.39},{"dt":"2026-12-18","tk":"AMD","q":4.55311,"b":109.82,"c":512.84},{"dt":"2026-12-18","tk":"UPS","q":5.91051,"b":84.6,"c":109.9},{"dt":"2026-12-18","tk":"AGPU","q":9.81,"b":50.97,"c":6.04},{"dt":"2026-12-18","tk":"VOYG","q":20.7,"b":24.15,"c":22.92},{"dt":"2026-12-18","tk":"MSFT","q":1.12,"b":443.25,"c":452.15},{"dt":"2026-12-18","tk":"MU","q":0.5,"b":1023.23,"c":806.37},{"dt":"2026-12-18","tk":"NOW","q":4,"b":117,"c":79.49},{"dt":"2026-12-18","tk":"NVDA","q":3.84471,"b":130.05,"c":141.22},{"dt":"2026-12-18","tk":"VYX","q":51.20328,"b":9.76,"c":8.42}],"adj":[{"fromIdx":5,"toIdx":1,"sh":1,"rs":"2024 Rivalry Game"},{"fromIdx":9,"toIdx":2,"sh":1,"rs":"2024 Rivalry Game"},{"fromIdx":3,"toIdx":0,"sh":1,"rs":"2024 Rivalry Game"},{"fromIdx":4,"toIdx":8,"sh":1,"rs":"2024 Rivalry Game"},{"fromIdx":7,"toIdx":6,"sh":1,"rs":"2024 Rivalry Game"}],"keepers":{},"_ts":1797698299568}</script>
+<script>
+const __pageFile=decodeURIComponent(location.pathname.split("/").pop()||"league-hub.html");
+const K="ff_hub_"+__pageFile;
+let tab="dash",selYr=0,selWk=1,subView="standings",statusMsg="",theme=localStorage.getItem("ff_theme")||"dark";
+if(theme==="light")document.body.classList.add("light");
+const READ_ONLY=true;
+const __embEl=document.getElementById("embedded-state");
+const __embData=__embEl&&__embEl.textContent.trim()?JSON.parse(__embEl.textContent):null;
+const __locData=JSON.parse(localStorage.getItem(K)||"null");
+let st=READ_ONLY&&__embData?__embData:(__embData&&(!__locData||(__embData._ts||0)>=(__locData._ts||0))?__embData:(__locData||{init:false,cfg:{name:"The League",years:5,teams:10,dues:100,yr0:2024,espnId:"",s2:"",swid:""},mgrs:[],scores:{},stocks:[],adj:[],keepers:{}}));
+if(!st.keepers)st.keepers={};
+const save=()=>{st._ts=Date.now();localStorage.setItem(K,JSON.stringify(st))};
+const toggleTheme=()=>{theme=theme==="dark"?"light":"dark";localStorage.setItem("ff_theme",theme);document.body.classList.toggle("light",theme==="light");render()};
+const usd=n=>(+n||0).toLocaleString("en-US",{style:"currency",currency:"USD"});
+const yrs=()=>Array.from({length:st.cfg.years},(_,i)=>st.cfg.yr0+i);
+const ini=s=>(s||"?").split(/\s+/).map(w=>w[0]).join("").slice(0,2).toUpperCase();
+const el=(t,p={},k=[])=>{const n=document.createElement(t);Object.entries(p).forEach(([a,v])=>a==="txt"?n.textContent=v:a==="cls"?n.className=v:a.startsWith("on")?n.addEventListener(a.slice(2),v):n.setAttribute(a,v));k.forEach(c=>c&&n.append(typeof c==="string"?c:c));return n};
+const dl=(f,txt,m)=>{const a=el("a",{href:URL.createObjectURL(new Blob([txt],{type:m})),download:f});document.body.append(a);a.click();a.remove()};
+
+function getStandings(yrRows){
+  const list=yrRows.map((r,i)=>{
+    const win=+r.win||0,loss=+r.loss||0,tie=+r.tie||0,gp=win+loss+tie;
+    const pct=gp?(win+0.5*tie)/gp:0;
+    const pf=r.w.slice(0,13).reduce((a,b)=>a+(+b||0),0);
+    return{idx:i,win,loss,tie,pct,pf,ovSeed:+r.ovSeed||0,w:r.w};
+  });
+  const byRec=[...list].sort((a,b)=>b.pct-a.pct||b.pf-a.pf||a.idx-b.idx);
+  byRec.forEach((t,i)=>t.stRank=i+1);
+  const top5=byRec.slice(0,5),rest=byRec.slice(5);
+  let seed6=null,others=rest;
+  if(rest.length){seed6=[...rest].sort((a,b)=>b.pf-a.pf||b.pct-a.pct)[0];others=rest.filter(t=>t.idx!==seed6.idx)}
+  const seeded=[...top5,...(seed6?[seed6]:[]),...others];
+  seeded.forEach((t,i)=>t.autoSeed=i+1);
+  list.forEach(t=>t.finalSeed=t.ovSeed>0?t.ovSeed:t.autoSeed);
+  return{byRec,seeded:[...list].sort((a,b)=>a.finalSeed-b.finalSeed)};
+}
+
+function simPlayoffs(yrRows){
+  const N=yrRows.length,bySeed=[...yrRows].sort((a,b)=>a.seed-b.seed);
+  const w14=r=>+r.w[13]||0,w15=r=>+r.w[14]||0,w16=r=>+r.w[15]||0,w17=r=>+r.w[16]||0,wFin=r=>w16(r)+w17(r);
+  const has14=yrRows.some(r=>w14(r)>0),has15=yrRows.some(r=>w15(r)>0),has16=yrRows.some(r=>w16(r)>0),has17=yrRows.some(r=>w17(r)>0)||(yrRows._isPast&&yrRows.some(r=>w16(r)>0));
+  const sortW=(arr,fn)=>[...arr].sort((a,b)=>fn(b)-fn(a)||a.seed-b.seed);
+  let f1=[],f2=[],f3=[],rounds={has14,has15,has16,has17};
+  if(N>=2){
+    const w1=has14?sortW(bySeed.slice(0,2),w14):bySeed.slice(0,2);
+    const half=Math.ceil((N-2)/2);
+    const w2=has14?sortW(bySeed.slice(2,2+half),w14):bySeed.slice(2,2+half);
+    const l1=has14?sortW(bySeed.slice(2+half),w14):bySeed.slice(2+half);
+    const drop2=N>=12?2:1,w3DropN=N===14?2:1;
+    let w3=[],l2=[];
+    if(has14){
+      const w2Adv=w2.slice(0,w2.length-drop2),w2Drop=w2.slice(w2.length-drop2);
+      const l1Adv=l1.slice(0,l1.length-drop2),l1Drop=l1.slice(l1.length-drop2);
+      w3=has15?sortW([w1[1],...w2Adv],w15):[w1[1],...w2Adv];
+      l2=has15?sortW([...w2Drop,...l1Adv],w15):[...w2Drop,...l1Adv];
+      if(has15){
+        const w3Adv=w3.slice(0,w3.length-w3DropN),w3Drop=w3.slice(w3.length-w3DropN);
+        const l2Adv=l2.slice(0,l2.length-drop2),l2Drop=l2.slice(l2.length-drop2);
+        const f1Raw=[w1[0],...w3Adv],f2Raw=[...w3Drop,...l2Adv],f3Raw=[...l1Drop,...l2Drop];
+        f1=has16?sortW(f1Raw,wFin):f1Raw;
+        f2=has16?sortW(f2Raw,wFin):f2Raw;
+        f3=has16?sortW(f3Raw,wFin):f3Raw;
+      }else{
+        const tbd=(lbl)=>({idx:-1,seed:"?",tbdLabel:lbl,w:Array(17).fill(0)});
+        const w3Slots=w3.length-w3DropN,l2Slots=l2.length-drop2;
+        f1=[w1[0],...Array.from({length:w3Slots},(_,i)=>tbd("Winner "+(i+1)+" W3"))];
+        f2=[...Array.from({length:w3DropN},()=>tbd("Loser W3")),...Array.from({length:l2Slots},(_,i)=>tbd("Winner "+(i+1)+" L2"))];
+        f3=[...l1Drop,...Array.from({length:drop2},()=>tbd("Loser L2"))];
+      }
+    }
+    rounds={w1,w2,l1,w3,l2,f1,f2,f3,drop2,w3DropN,has14,has15,has16,has17};
+  }
+  const order=[...f1,...f2,...f3],tri=r=>(r*(r+1))/2;
+  const picks=order.map((_,i)=>N===8?[7,6,5,1,2,3,4,8][i]:N===10?[9,8,7,1,2,3,4,5,6,10][i]:N===12?[11,10,9,1,2,3,4,5,6,7,8,12][i]:[13,12,11,1,2,3,4,5,6,7,8,9,10,14][i]);
+  return{list:order.map((r,i)=>({idx:r.idx,rank:i+1,stPts:tri(N-1-i),pick:picks[i]||i+1})),rounds};
+}
+function computeAll(){
+  const c=st.cfg,yL=yrs(),N=c.teams,Y=c.years,totSh=Y*50,startCap=c.dues*N*Y;
+  let cost=0,mkt=0;st.stocks.forEach(s=>{cost+=s.q*s.b;mkt+=s.q*s.c});
+  const remCash=Math.max(0,startCap-cost),gain=mkt-cost,tax=gain>0?gain*0.15:0;
+  const netVal=mkt+remCash-tax,shVal=totSh?netVal/totSh:0;
+  const pPay=Y===1?[10,6,2]:Y===3?[7,4,1]:[8,4,2],ccSh=Y===5?3:1,racePay=Y===3?[10,6,3]:Y===5?[12,6,3]:[];
+  const teams=st.mgrs.map((m,idx)=>({idx,mgr:m.mgr,team:m.team,yrSh:{},yrPts:{},yrSt:{},wkSh:0,poSh:0,ptSh:0,trSh:0,ccSh:0,rPtSh:0,rStSh:0,sdSh:0,adjSh:0,totPts:0,poPts:0,stPts:0,studPts:0,dudPts:0,totSh:0}));
+  const allGames=[],yrDetails={};
+
+  yL.forEach(y=>{
+    const stData=getStandings(st.scores[y]||[]);
+    const rows=stData.seeded.map(r=>({idx:r.idx,seed:r.finalSeed,w:r.w||Array(17).fill(0)}));rows._isPast=y<new Date().getFullYear();
+    const hasReg=rows.some(r=>r.w.slice(0,13).some(v=>+v>0));
+    const hasPlayoffs=rows.some(r=>(+r.w[16]||0)>0)||(y<new Date().getFullYear()&&rows.some(r=>(+r.w[15]||0)>0));
+    const ann=Array(N).fill(0),wkWins=Array(N).fill(0),wkList=[];
+    if(hasReg){
+      for(let w=0;w<13;w++){
+        let best=-1,win=-1;
+        rows.forEach(r=>{const v=+r.w[w]||0;if(v>best){best=v;win=r.idx}});
+        if(win>=0&&best>0){ann[win]+=1;wkWins[win]+=1;wkList.push({w:w+1,idx:win,pts:best})}
+      }
+      const sPts=rows.map(r=>{
+        const reg=r.w.slice(0,13).reduce((a,b)=>a+(+b||0),0),ply=r.w.slice(13,17).reduce((a,b)=>a+(+b||0),0);
+        teams[r.idx].totPts+=reg+ply;teams[r.idx].poPts+=ply;teams[r.idx].yrPts[y]=reg+ply;
+        r.w.forEach((v,wi)=>{if(+v>0)allGames.push({yr:y,wk:wi+1,idx:r.idx,pts:+v})});
+        return{idx:r.idx,tot:reg+ply};
+      }).sort((a,b)=>b.tot-a.tot);
+
+      const poObj=simPlayoffs(rows),po=poObj.list;
+      if(hasPlayoffs){
+        po.forEach(p=>{teams[p.idx].stPts+=p.stPts;teams[p.idx].yrSt[y]=p.stPts;if(p.rank<=3){ann[p.idx]+=pPay[p.rank-1];teams[p.idx].poSh+=pPay[p.rank-1]}});
+        if(po.length>=5){const last=po[po.length-1].idx,fifth=po.find(p=>p.rank===5).idx;ann[last]-=1;ann[fifth]+=1;teams[last].trSh-=1;teams[fifth].trSh+=1}
+        sPts.slice(0,3).forEach((p,i)=>{ann[p.idx]+=pPay[i];teams[p.idx].ptSh+=pPay[i]});
+        if(wkList.length===13){
+          const lowWk=[...wkList].sort((a,b)=>a.pts-b.pts)[0],zeroElig=sPts.filter(p=>ann[p.idx]===0);
+          if(zeroElig.length){const rec=zeroElig[0].idx;ann[lowWk.idx]-=1;ann[rec]+=1;teams[lowWk.idx].trSh-=1;teams[rec].trSh+=1}
+        }
+      }
+      yrDetails[y]={po,rounds:poObj.rounds,sPts,wkList,stData,hasPlayoffs};
+    }
+    teams.forEach((t,i)=>{t.wkSh+=wkWins[i];t.yrSh[y]=ann[i]});
+  });
+
+  const anyFinals=Object.values(yrDetails).some(d=>d.hasPlayoffs);
+  const finalYrDone=yrDetails[yL[yL.length-1]]?.hasPlayoffs||false;
+  const transferLogs=[];
+  yL.forEach(y=>{
+    const yd=yrDetails[y];
+    if(yd&&yd.hasPlayoffs){
+      if(yd.po.length>=5){
+        const last=yd.po[yd.po.length-1].idx,fifth=yd.po.find(p=>p.rank===5).idx;
+        transferLogs.push(`${y} Consolation Bonus: ${st.mgrs[fifth].mgr} (5th) +1 sh from ${st.mgrs[last].mgr} (Last)`);
+      }
+      if(yd.wkList.length===13){
+        const lowWk=[...yd.wkList].sort((a,b)=>a.pts-b.pts)[0];
+        const zeroElig=yd.sPts.filter(p=>teams[p.idx].yrSh[y]===1&&teams[p.idx].trSh===1);
+        if(zeroElig.length){
+          transferLogs.push(`${y} Lowest Wk High (Wk ${lowWk.w}, ${lowWk.pts.toFixed(1)} pts): ${st.mgrs[zeroElig[0].idx].mgr} +1 sh from ${st.mgrs[lowWk.idx].mgr}`);
+        }
+      }
+    }
+  });
+  if(allGames.length){
+    const studs=[...allGames].sort((a,b)=>b.pts-a.pts).slice(0,10),duds=[...allGames].sort((a,b)=>a.pts-b.pts).slice(0,10);
+    studs.forEach((g,i)=>{g.ptsAwd=10-i;teams[g.idx].studPts+=10-i});
+    duds.forEach((g,i)=>{g.ptsAwd=10-i;teams[g.idx].dudPts+=10-i});
+    if(finalYrDone){
+      const ccWin=[...teams].sort((a,b)=>b.poPts-a.poPts)[0];if(ccWin&&ccWin.poPts>0)ccWin.ccSh=ccSh;
+      if(Y>1){
+        const sTop=[...teams].sort((a,b)=>b.studPts-a.studPts)[0],dTop=[...teams].sort((a,b)=>b.dudPts-a.dudPts)[0];
+        if(sTop&&dTop&&sTop.idx!==dTop.idx&&sTop.studPts>0){sTop.sdSh+=1;dTop.sdSh-=1;transferLogs.push(`End-of-${Y}Yr Stud/Dud Transfer: ${sTop.mgr} +1 sh from ${dTop.mgr}`)}
+        [...teams].sort((a,b)=>b.totPts-a.totPts).slice(0,3).forEach((t,i)=>t.rPtSh=racePay[i]);
+        [...teams].sort((a,b)=>b.stPts-a.stPts).slice(0,3).forEach((t,i)=>t.rStSh=racePay[i]);
+      }
+    }
+    st.adj.forEach(a=>{
+      if(a.fromIdx!==undefined&&a.toIdx!==undefined){
+        const sh=+a.sh||0;
+        if(teams[a.fromIdx])teams[a.fromIdx].adjSh-=sh;
+        if(teams[a.toIdx])teams[a.toIdx].adjSh+=sh;
+      }else{
+        const t=teams[a.idx];if(t)t.adjSh+=(+a.sh||0);
+      }
+    });
+    teams.forEach(t=>{t.totSh=Object.values(t.yrSh).reduce((a,b)=>a+b,0)+t.ccSh+t.rPtSh+t.rStSh+t.sdSh+t.adjSh});
+    return{startCap,cost,mkt,remCash,gain,tax,netVal,shVal,totSh,teams,studs,duds,yrDetails,transferLogs,finalYrDone};
+  }
+  return{startCap,cost,mkt,remCash,gain,tax,netVal,shVal,totSh,teams,studs:[],duds:[],yrDetails:{},transferLogs:[],finalYrDone:false};
+}
+
+async function syncESPN(seasonYr){
+  const lid=(st.cfg.espnId||"").trim();
+  if(!lid)return alert("Enter your ESPN League ID first.");
+  statusMsg="Syncing "+seasonYr+" from ESPN...";render();
+  const url=`/api/espn?year=${seasonYr}&leagueId=${lid}&s2=${encodeURIComponent(st.cfg.s2||"")}&swid=${encodeURIComponent(st.cfg.swid||"")}`;
+  try{
+    const res=await fetch(url);
+    const data=await res.json();
+    if(!res.ok||data.error)throw new Error(data.error||("HTTP "+res.status));
+    const members={};(data.members||[]).forEach(m=>members[m.id]=m.displayName||m.firstName||"Manager");
+    const espnTeams=(data.teams||[]).sort((a,b)=>a.id-b.id);
+    if(!espnTeams.length)throw new Error("No teams returned for "+seasonYr);
+    espnTeams.forEach((et,i)=>{
+      if(i>=st.cfg.teams)return;
+      const ownerId=(et.owners&&et.owners[0])||"";
+      const mgrName=members[ownerId]||et.abbrev||("Manager "+(i+1));
+      const tmName=et.name||((et.location||"")+" "+(et.nickname||"")).trim()||("Team "+(i+1));
+      if(st.mgrs[i].mgr.startsWith("Manager "))st.mgrs[i].mgr=mgrName;
+      st.mgrs[i].team=tmName;
+      const rec=et.record&&et.record.overall?et.record.overall:{};
+      const wArr=Array(17).fill(0);
+      (data.schedule||[]).forEach(m=>{
+        const wk=m.matchupPeriodId;
+        [m.home,m.away].forEach(side=>{
+          if(!side||side.teamId!==et.id)return;
+          const bySp=side.pointsByScoringPeriod;
+          if(bySp&&Object.keys(bySp).length){
+            Object.entries(bySp).forEach(([sp,pts])=>{
+              const spNum=+sp;
+              if(spNum>=1&&spNum<=17)wArr[spNum-1]=+(+pts||0).toFixed(2);
+            });
+          }else if(wk>=1&&wk<=17){
+            wArr[wk-1]=+(side.totalPoints||0).toFixed(2);
+          }
+        });
+      });
+      st.scores[seasonYr][i]={win:rec.wins||0,loss:rec.losses||0,tie:rec.ties||0,ovSeed:0,w:wArr};
+    });
+    statusMsg="Synced "+seasonYr+" from ESPN ("+espnTeams.length+" teams)!";
+    save();render();
+  }catch(err){statusMsg="ESPN Sync Error: "+err.message;render()}
+}
+
+async function refreshStockPrices(){
+  if(!st.stocks.length)return alert("Add at least one stock ticker first.");
+  statusMsg="Fetching live stock quotes...";render();
+  let updated=0;
+  for(const s of st.stocks){
+    try{
+      const r=await fetch(`/api/quote?ticker=${encodeURIComponent(s.tk)}`);
+      const j=await r.json();
+      const px=j?.chart?.result?.[0]?.meta?.regularMarketPrice;
+      if(px){s.c=+px.toFixed(2);updated++}
+    }catch(e){}
+  }
+  statusMsg=updated?`Updated live prices for ${updated}/${st.stocks.length} tickers!`:"Could not reach quote feed — edit Curr $ inline.";
+  save();render();
+}
+function initLeague(){
+  const c=st.cfg;
+  st.mgrs=Array.from({length:c.teams},(_,i)=>({mgr:"Manager "+(i+1),team:"Team "+(i+1)}));
+  st.scores={};
+  yrs().forEach(y=>{st.scores[y]=Array.from({length:c.teams},()=>({win:0,loss:0,tie:0,ovSeed:0,w:Array(17).fill(0)}))});
+  selYr=c.yr0;st.init=true;save();render();
+}
+
+document.getElementById("imp").onchange=e=>{const r=new FileReader();r.onload=()=>{st=JSON.parse(r.result);selYr=st.cfg.yr0;save();render()};r.readAsText(e.target.files[0])};
+
+function bracketBox(title,sub,rows,scoreFn,cutIdx,played=true,emptyMsg="Awaiting previous round"){
+  return el("div",{cls:"subcard",style:"margin-bottom:10px"},[
+    el("div",{cls:"row btw",style:"margin-bottom:6px"},[el("strong",{style:"font-size:12.5px",txt:title}),el("span",{cls:"mut",txt:sub})]),
+    ...(rows&&rows.length ? rows.map((r,i)=>{
+      if(r.idx<0){
+        return el("div",{cls:"b-row"},[
+          el("span",{cls:"mut",txt:r.tbdLabel||"TBD"}),
+          el("span",{cls:"mut",txt:"TBD"})
+        ]);
+      }
+      const m=st.mgrs[r.idx]||{mgr:"Team",team:""},sc=scoreFn(r),adv=played&&i<cutIdx,isBye=!played&&r.seed!==undefined;
+      return el("div",{cls:"b-row"},[
+        el("span",{},[el("span",{cls:"bdg "+(played?(adv?"g":"a"):"g"),style:"margin-right:6px",txt:"#"+r.seed}),el("strong",{txt:m.mgr})]),
+        el("span",{cls:"num "+(adv?"pos":"mut"),txt:played?sc.toFixed(2):(isBye?"Bye":"—")})
+      ]);
+    }) : [el("div",{cls:"b-row"},[el("span",{cls:"mut",txt:emptyMsg}),el("span",{cls:"mut",txt:"TBD"})])])
+  ]);
+}
+
+
+let modalMgrIdx=-1,recapText="";
+if(!st.keepers)st.keepers={};
+
+async function syncAllSeasons(){
+  const curY=new Date().getFullYear(),toSync=yrs().filter(y=>y<=curY);
+  for(const y of toSync){await syncESPN(y);}
+  statusMsg="Synced all "+toSync.length+" seasons ("+toSync.join(", ")+") from ESPN!";
+  render();
+}
+
+async function exportSiteHTML(mode){
+  const readOnly=(mode==="readonly"||mode==="publish");
+  st._ts=Date.now();save();
+  const cloneSt=JSON.parse(JSON.stringify(st));
+  if(readOnly){cloneSt.cfg.s2="";cloneSt.cfg.swid="";}
+  const safeJson=JSON.stringify(cloneSt).replace(/</g,"\\u003c");
+  const styles=Array.from(document.querySelectorAll("style")).map(s=>s.outerHTML).join("\n");
+  let mainScript=Array.from(document.querySelectorAll("script")).filter(s=>!s.type).map(s=>s.textContent).find(t=>t.includes("function render()"))||"";
+  mainScript=mainScript.replace(/const READ_ONLY=[^;]+;/,"const READ_ONLY="+(readOnly?"true":"false")+";");
+  const sTag="<scr"+"ipt>",eTag="</scr"+"ipt>";
+  const stateTag='<script type="application/json" id="embedded-state">'+safeJson+eTag;
+  const outHtml=[
+    "<!DOCTYPE html>",
+    "<html lang=\"en\"><head><meta charset=\"UTF-8\"><meta name=\"viewport\" content=\"width=device-width,initial-scale=1\">",
+    "<title>"+(st.cfg.name||"Fantasy League Hub")+"</title>",
+    styles,
+    "</head><body><div id=\"app\"></div><input type=\"file\" id=\"imp\" accept=\".json\" hidden>",
+    stateTag,
+    sTag + mainScript + eTag,
+    "</body></html>"
+  ].join("\n");
+
+  const slug=(st.cfg.name||"my-league").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"")||"my-league";
+  let targetName=readOnly?(slug+"-view.html"):(__pageFile==="league-hub.html"?slug+".html":__pageFile);
+
+  if(mode==="saveas"){
+    const asked=prompt("Save league file as (keeps league-hub.html as a clean template):",targetName);
+    if(!asked)return;
+    targetName=asked.trim().endsWith(".html")?asked.trim():asked.trim()+".html";
+  }
+
+  if(!readOnly&&location.protocol.startsWith("http")){
+    try{
+      const r=await fetch("/api/save?file="+encodeURIComponent(targetName),{method:"POST",body:outHtml});
+      if(r.ok){
+        const j=await r.json();
+        statusMsg="💾 Saved to ~/Downloads/"+j.file+"! (Original league-hub.html template untouched)";
+        if(j.file!==__pageFile&&confirm("Saved as "+j.file+". Switch to "+j.file+" now?")){
+          location.href="/"+encodeURIComponent(j.file);
+          return;
+        }
+        render();return;
+      }
+    }catch(e){}
+  }
+  if(mode==="publish"&&location.protocol.startsWith("http")){
+    statusMsg="🚀 Publishing read-only site to GitHub Pages...";render();
+    try{
+      const r=await fetch("/api/publish",{method:"POST",body:outHtml});
+      const j=await r.json();
+      statusMsg=r.ok?"🚀 Published live! Your league link will update in ~15 seconds.":"Publish error: "+(j.error||r.status);
+      render();return;
+    }catch(e){statusMsg="Publish error: "+e.message;render();return;}
+  }
+  dl(targetName,outHtml,"text/html");
+}
+
+function buildWeeklyRecap(d,y){
+  const det=d.yrDetails[y];
+  if(!det)return "No scores entered yet for "+y+".";
+  const rows=st.scores[y]||[],stData=det.stData;
+  let lastWk=1;
+  for(let w=17;w>=1;w--){if(rows.some(r=>(+r.w[w-1]||0)>0)){lastWk=w;break;}}
+  const wkScores=rows.map((r,idx)=>({mgr:st.mgrs[idx].mgr,pts:+r.w[lastWk-1]||0})).filter(x=>x.pts>0).sort((a,b)=>b.pts-a.pts);
+  const topWk=wkScores[0],botWk=wkScores[wkScores.length-1];
+  const lowHi=det.wkList.length?[...det.wkList].sort((a,b)=>a.pts-b.pts)[0]:null;
+  const s5=stData.seeded[4],s6=stData.seeded[5];
+  const rk=[...d.teams].sort((a,b)=>b.totSh-a.totSh||b.totPts-a.totPts);
+  const lines=[
+    `🏈 ${st.cfg.name} — ${y} Week ${lastWk} Recap`,
+    `💰 Live Share Value: ${usd(d.shVal)} (Net Fund: ${usd(d.netVal)})`,
+    ``,
+    topWk?`🔥 Week ${lastWk} High Score: ${topWk.mgr} (${topWk.pts.toFixed(2)} pts)${lastWk<=13?" (+1 Share)":""}`:"",
+    botWk?`💀 Week ${lastWk} Low Score: ${botWk.mgr} (${botWk.pts.toFixed(2)} pts)`:"",
+    lowHi?`⚠️ Lowest Weekly High At Risk: ${st.mgrs[lowHi.idx].mgr} (Wk ${lowHi.w} — ${lowHi.pts.toFixed(2)} pts)`:"",
+    ``,
+    `📊 Playoff Bubble (${y}):`,
+    s5?`• #5 Seed (Standings): ${st.mgrs[s5.idx].mgr} (${s5.win}-${s5.loss}, ${s5.pf.toFixed(1)} PF)`:"",
+    s6?`• #6 Seed (Pts Wild Card): ${st.mgrs[s6.idx].mgr} (${s6.win}-${s6.loss}, ${s6.pf.toFixed(1)} PF)`:"",
+    ``,
+    `🏆 Top 3 Share Leaders:`,
+    ...rk.slice(0,3).map((t,i)=>`${i+1}. ${t.mgr}: ${t.totSh} shares (${usd(t.totSh*d.shVal)})`)
+  ].filter(Boolean);
+  return lines.join("\n");
+}
+
+function render(){
+  const app=document.getElementById("app");app.innerHTML="";
+  if(!st.init){
+    const c=st.cfg,tot=c.dues*c.teams*c.years;
+    app.append(el("div",{cls:"card",style:"max-width:560px;margin:30px auto"},[
+      el("div",{cls:"row btw"},[el("h2",{txt:"🏈 Create Fantasy League Hub"}),el("button",{txt:theme==="dark"?"☀️ Light":"🌙 Dark",onclick:toggleTheme})]),
+      el("p",{cls:"mut",style:"margin:6px 0 16px",txt:"50 shares/year • Upfront multi-year buy-in • ESPN Auto-Sync • After-tax stock pot"}),
+      el("div",{cls:"row",style:"margin-bottom:12px"},[
+        el("div",{style:"flex:1"},[el("div",{cls:"mut",txt:"League Name"}),el("input",{value:c.name,style:"width:100%",oninput:e=>c.name=e.target.value})]),
+        el("div",{style:"width:165px"},[el("div",{cls:"mut",txt:"ESPN League ID"}),el("input",{value:c.espnId,placeholder:"e.g. 12345678",oninput:e=>c.espnId=e.target.value})])
+      ]),
+      el("div",{cls:"mut",txt:"1. League Duration"}),
+      el("div",{cls:"row",style:"margin:5px 0 12px"},[1,3,5].map(y=>el("button",{cls:c.years===y?"sel":"",txt:y+" Yr ("+(y*50)+" sh)",onclick:()=>{c.years=y;render()}}))),
+      el("div",{cls:"mut",txt:"2. Number of Teams"}),
+      el("div",{cls:"row",style:"margin:5px 0 12px"},[8,10,12,14].map(n=>el("button",{cls:c.teams===n?"sel":"",txt:n+" Teams",onclick:()=>{c.teams=n;render()}}))),
+      el("div",{cls:"row",style:"margin-bottom:14px"},[
+        el("div",{},[el("div",{cls:"mut",txt:"3. Annual Dues ($)"}),el("input",{type:"number",value:c.dues,style:"width:115px",oninput:e=>{c.dues=+e.target.value||0;render()}})]),
+        el("div",{},[el("div",{cls:"mut",txt:"Start Year"}),el("input",{type:"number",value:c.yr0,style:"width:95px",oninput:e=>c.yr0=+e.target.value||2024})])
+      ]),
+      el("div",{cls:"subcard",style:"margin-bottom:14px"},[el("div",{cls:"mut",txt:"Upfront Buy-In/Mgr: "+usd(c.dues*c.years)+" • Total Pot: "+usd(tot)+" • Par Share: "+usd(tot/(c.years*50))})]),
+      el("div",{cls:"row"},[el("button",{cls:"pri",txt:"Launch League Hub →",onclick:initLeague}),el("button",{txt:"Import JSON",onclick:()=>document.getElementById("imp").click()})])
+    ]));return;
+  }
+
+  const d=computeAll(),yL=yrs(),curY=new Date().getFullYear(),visYrs=yL.filter(y=>y<=curY).sort((a,b)=>b-a);if(!visYrs.length)visYrs.push(...yL);if(!selYr||!visYrs.includes(selYr))selYr=visYrs[0];
+  const rk=[...d.teams].sort((a,b)=>b.totSh-a.totSh||b.totPts-a.totPts);
+  const maxSh=Math.max(1,...rk.map(t=>t.totSh));
+
+  app.append(el("div",{cls:"row btw card"},[
+    el("div",{},[
+      el("div",{cls:"row"},[el("strong",{style:"font-size:1.25rem",txt:"🏈 "+st.cfg.name}),el("span",{cls:"bdg g",txt:st.cfg.years+"-Year League"})]),
+      el("div",{cls:"mut",style:"margin-top:3px",txt:st.cfg.teams+" Teams • "+usd(st.cfg.dues)+"/yr ("+usd(st.cfg.dues*st.cfg.years)+" upfront) • "+d.totSh+" Total Shares"})
+    ]),
+    el("div",{cls:"row"},[
+      el("button",{txt:theme==="dark"?"☀️ Light":"🌙 Dark",onclick:toggleTheme}),
+      el("button",{cls:"pri",txt:"📋 Weekly Recap",onclick:()=>{recapText=buildWeeklyRecap(d,selYr);if(navigator.clipboard)navigator.clipboard.writeText(recapText);render();}}),
+      !READ_ONLY&&__pageFile!=="league-hub.html"?el("button",{cls:"pri",txt:"💾 Save",onclick:()=>exportSiteHTML("save")}):null,
+      !READ_ONLY?el("button",{cls:"pri",txt:"💾 Save As...",onclick:()=>exportSiteHTML("saveas")}):null,
+      !READ_ONLY&&location.protocol.startsWith("http")?el("button",{cls:"blu",txt:"🚀 Publish Live",onclick:()=>exportSiteHTML("publish")}):null,
+      !READ_ONLY?el("button",{txt:"🔒 Export HTML",onclick:()=>exportSiteHTML("readonly")}):el("span",{cls:"bdg a",txt:"View-Only Mode"}),
+      el("button",{txt:"CSV",onclick:()=>{const rows=[["Rank","Manager","Team",...yL,"Clutch","Races","StudDud","Adj","TotalSh","Equity"],...rk.map((t,i)=>[i+1,t.mgr,t.team,...yL.map(y=>t.yrSh[y]||0),t.ccSh,t.rPtSh+t.rStSh,t.sdSh,t.adjSh,t.totSh,(t.totSh*d.shVal).toFixed(2)])];dl("league-hub.csv",rows.map(r=>r.join(",")).join("\n"),"text/csv")}}),
+      !READ_ONLY?el("button",{txt:"Backup JSON",onclick:()=>dl("league-hub.json",JSON.stringify(st,null,2),"application/json")}):null,
+      !READ_ONLY?el("button",{txt:"Import",onclick:()=>document.getElementById("imp").click()}):null,
+      !READ_ONLY?el("button",{txt:"Reset",onclick:()=>{if(confirm("Reset all data?")){localStorage.removeItem(K);location.reload()}}}):null
+    ])
+  ]));
+
+  if(statusMsg)app.append(el("div",{cls:"card",style:"border-color:var(--bl);padding:10px 14px"},[el("span",{txt:statusMsg})]));
+  if(recapText){
+    app.append(el("div",{cls:"card",style:"border-color:var(--g)"},[
+      el("div",{cls:"row btw",style:"margin-bottom:8px"},[el("strong",{txt:"📋 Group Chat Recap (Copied to Clipboard!)"}),el("button",{txt:"Close ✕",onclick:()=>{recapText="";render()}})]),
+      el("pre",{style:"white-space:pre-wrap;font-family:inherit;background:var(--c2);padding:12px;border-radius:8px;font-size:13px",txt:recapText})
+    ]));
+  }
+
+  app.append(el("div",{cls:"kpis"},[
+    el("div",{cls:"kpi"},[el("span",{cls:"mut",txt:"LIVE SHARE VALUE"}),el("b",{cls:"pos",txt:usd(d.shVal)}),el("span",{cls:"mut",txt:"After-Tax Net Value ÷ "+d.totSh+" sh"})]),
+    el("div",{cls:"kpi"},[el("span",{cls:"mut",txt:"NET LEAGUE FUND"}),el("b",{txt:usd(d.netVal)}),el("span",{cls:"mut",txt:"Stocks "+usd(d.mkt)+" + Cash "+usd(d.remCash)+" − 15% Tax "+usd(d.tax)})]),
+    el("div",{cls:"kpi"},[el("span",{cls:"mut",txt:"STOCK PORTFOLIO P&L"}),el("b",{cls:d.gain>=0?"pos":"neg",txt:(d.gain>=0?"+":"")+usd(d.gain)}),el("span",{cls:"mut",txt:"Invested "+usd(d.cost)+" of "+usd(d.startCap)})]),
+    el("div",{cls:"kpi"},[el("span",{cls:"mut",txt:"SHARES AWARDED"}),el("b",{txt:rk.reduce((a,t)=>a+t.totSh,0)+" / "+d.totSh}),el("span",{cls:"mut",txt:"Playoffs & races lock post-Wk 17"})])
+  ]));
+
+  const tabs=[["dash","🏆 Equity Leaderboard"],["scores","📅 Season, Playoffs & ESPN Sync"],["races","🔥 Multi-Year & Stud/Dud"],["stocks","📈 Stock Portfolio"],["rules","📜 League Rules"],["mgrs","⚙️ Settings & Adjustments"]];
+  app.append(el("div",{cls:"row",style:"border-bottom:1px solid var(--b);margin-bottom:16px"},tabs.map(([id,l])=>el("button",{cls:"tab"+(tab===id?" act":""),txt:l,onclick:()=>{tab=id;render()}}))));
+
+  if(tab==="dash"){
+    const byPts=[...d.teams].sort((a,b)=>b.totPts-a.totPts);
+    const bySt=[...d.teams].sort((a,b)=>b.stPts-a.stPts||b.totPts-a.totPts);
+
+    function heatStyle(val,arr){
+      if(val===undefined||val===null||!arr.length)return "";
+      const min=Math.min(...arr),max=Math.max(...arr);
+      if(max===min)return "";
+      const pct=(val-min)/(max-min);
+      if(pct>=0.5){
+        const a=((pct-0.5)*2*0.32).toFixed(2);
+        return `background:rgba(16,185,129,${a});font-weight:600`;
+      }else{
+        const a=((0.5-pct)*2*0.30).toFixed(2);
+        return `background:rgba(239,68,68,${a})`;
+      }
+    }
+
+    const cPad="padding:0 5px;height:33px;line-height:33px;font-size:12px;white-space:nowrap";
+
+    const shCard=el("div",{cls:"card scr",style:"padding:14px;margin-bottom:16px;display:flex;flex-direction:column;justify-content:space-between"},[
+      el("div",{cls:"row btw",style:"margin-bottom:8px;height:26px"},[el("strong",{style:"font-size:1rem",txt:"💰 Shares Leaderboard"}),el("span",{cls:"bdg g",txt:"1 Sh = "+usd(d.shVal)})]),
+      el("table",{},[
+        el("thead",{},[el("tr",{},["#","Manager","Sh","Equity"].map((h,i)=>el("th",{cls:i>1?"num":"",style:cPad,txt:h})))]),
+        el("tbody",{},rk.map((t,i)=>{
+          const medal=i===0?"🥇":i===1?"🥈":i===2?"🥉":"#"+(i+1);
+          return el("tr",{},[
+            el("td",{style:cPad,txt:medal}),
+            el("td",{style:cPad},[el("div",{cls:"row",style:"gap:4px;flex-wrap:nowrap"},[el("strong",{cls:"mgr-link",txt:t.mgr,onclick:()=>{modalMgrIdx=t.idx;render()}})])]),
+            el("td",{cls:"num",style:cPad},[el("strong",{txt:String(t.totSh)})]),
+            el("td",{cls:"num pos",style:cPad},[el("strong",{txt:usd(t.totSh*d.shVal)})])
+          ]);
+        }))
+      ])
+    ]);
+
+    const yrLabels=yL.map((_,i)=>"Y"+(i+1));
+    const ptYrCols=yL.map(y=>byPts.map(t=>t.yrPts[y]).filter(v=>v!==undefined&&v>0));
+    const ptTotCol=byPts.map(t=>t.totPts).filter(v=>v>0);
+
+    const ptRaceCard=el("div",{cls:"card scr",style:"padding:14px;margin-bottom:16px;display:flex;flex-direction:column;justify-content:space-between"},[
+      el("div",{cls:"row btw",style:"margin-bottom:8px;height:26px"},[el("strong",{style:"font-size:1rem",txt:"🔥 Points Race"}),el("span",{cls:"mut",txt:"Wks 1–17"})]),
+      el("table",{},[
+        el("thead",{},[el("tr",{},["#","Manager",...yrLabels,"Total"].map((h,i)=>el("th",{cls:i>1?"num":"",style:cPad,txt:h})))]),
+        el("tbody",{},byPts.map((t,i)=>el("tr",{},[
+          el("td",{style:cPad,txt:String(i+1)}),
+          el("td",{style:cPad},[el("strong",{cls:"mgr-link",txt:t.mgr,onclick:()=>{modalMgrIdx=t.idx;render()}})]),
+          ...yL.map((y,yi)=>{
+            const v=t.yrPts[y];
+            const has=v!==undefined&&v>0;
+            return el("td",{cls:"num",style:cPad+";"+(has?heatStyle(v,ptYrCols[yi]):""),txt:has?v.toLocaleString("en-US",{minimumFractionDigits:1,maximumFractionDigits:1}):""});
+          }),
+          el("td",{cls:"num",style:cPad+";"+(t.totPts>0?heatStyle(t.totPts,ptTotCol):""),txt:t.totPts.toLocaleString("en-US",{minimumFractionDigits:1,maximumFractionDigits:1})})
+        ])))
+      ])
+    ]);
+
+    const stYrCols=yL.map(y=>bySt.map(t=>t.yrSt[y]).filter(v=>v!==undefined));
+    const stTotCol=bySt.map(t=>t.stPts);
+
+    const stRaceCard=el("div",{cls:"card scr",style:"padding:14px;margin-bottom:16px;display:flex;flex-direction:column;justify-content:space-between"},[
+      el("div",{cls:"row btw",style:"margin-bottom:8px;height:26px"},[el("strong",{style:"font-size:1rem",txt:"🏆 Standings Race"}),el("span",{cls:"mut",txt:"Playoff Pts"})]),
+      el("table",{},[
+        el("thead",{},[el("tr",{},["#","Manager",...yrLabels,"Total"].map((h,i)=>el("th",{cls:i>1?"num":"",style:cPad,txt:h})))]),
+        el("tbody",{},bySt.map((t,i)=>el("tr",{},[
+          el("td",{style:cPad,txt:String(i+1)}),
+          el("td",{style:cPad},[el("strong",{cls:"mgr-link",txt:t.mgr,onclick:()=>{modalMgrIdx=t.idx;render()}})]),
+          ...yL.map((y,yi)=>{
+            const v=t.yrSt[y];
+            const has=v!==undefined;
+            return el("td",{cls:"num",style:cPad+";"+(has?heatStyle(v,stYrCols[yi]):""),txt:has?String(Math.round(v)):""});
+          }),
+          el("td",{cls:"num",style:cPad+";"+(stTotCol.some(x=>x>0)?heatStyle(t.stPts,stTotCol):""),txt:String(Math.round(t.stPts))})
+        ])))
+      ])
+    ]);
+
+    app.append(el("div",{style:"display:grid;grid-template-columns:minmax(275px,0.92fr) minmax(425px,1.38fr) minmax(335px,1.12fr);gap:12px;align-items:stretch"},[shCard,ptRaceCard,stRaceCard]));
+
+    app.append(el("div",{cls:"card scr"},[
+      el("div",{cls:"row btw",style:"margin-bottom:10px"},[
+        el("strong",{style:"font-size:1.05rem",txt:"📊 Clear Share Source Breakdown"}),
+        el("span",{cls:"mut",txt:"Annual shares (Wk Highs, Playoffs, Season Pts, Transfers) vs. End-of-League Awards (unlock after Yr "+st.cfg.years+")"})
+      ]),
+      el("table",{},[
+        el("thead",{},[el("tr",{},["#","Manager","Team","Wk Highs","Playoffs","Season Pts","Transfers","Clutch",st.cfg.years+"-Yr Pts Race",st.cfg.years+"-Yr Std Race","Manual Adj","Total Sh","Equity"].map((h,i)=>el("th",{cls:i>2?"num":"",txt:String(h)})))]),
+        el("tbody",{},rk.map((t,i)=>{
+          const netTr=t.trSh+t.sdSh;
+          const trCls=netTr>0?"pos":netTr<0?"neg":"mut";
+          return el("tr",{},[
+            el("td",{txt:"#"+(i+1)}),
+            el("td",{},[el("strong",{cls:"mgr-link",txt:t.mgr,onclick:()=>{modalMgrIdx=t.idx;render()}})]),
+            el("td",{cls:"mut",txt:t.team}),
+            el("td",{cls:"num",txt:String(t.wkSh)}),
+            el("td",{cls:"num",txt:String(t.poSh)}),
+            el("td",{cls:"num",txt:String(t.ptSh)}),
+            el("td",{cls:"num "+trCls,txt:(netTr>0?"+":"")+netTr}),
+            el("td",{cls:"num",txt:String(t.ccSh)}),
+            el("td",{cls:"num",txt:String(t.rPtSh)}),
+            el("td",{cls:"num",txt:String(t.rStSh)}),
+            el("td",{cls:"num",txt:(t.adjSh>0?"+":"")+t.adjSh}),
+            el("td",{cls:"num"},[el("strong",{txt:String(t.totSh)})]),
+            el("td",{cls:"num pos"},[el("strong",{txt:usd(t.totSh*d.shVal)})])
+          ]);
+        }))
+      ]),
+      d.transferLogs.length ? el("div",{cls:"subcard",style:"margin-top:12px"},[
+        el("strong",{style:"font-size:12.5px",txt:"🔄 Share Transfer Audit Log:"}),
+        ...d.transferLogs.map(msg=>el("div",{cls:"mut",style:"margin-top:4px",txt:"• "+msg}))
+      ]) : null
+    ]));
+  }
+
+  if(tab==="scores"){
+    const rows=st.scores[selYr]||[],stData=getStandings(rows),det=d.yrDetails[selYr];
+    app.append(el("div",{cls:"card"},[
+      el("div",{cls:"row btw",style:"margin-bottom:12px"},[
+        el("div",{cls:"row"},[el("strong",{txt:"Season:"}),...visYrs.map(y=>el("button",{cls:selYr===y?"sel":"",txt:String(y),onclick:()=>{selYr=y;render()}}))]),
+        !READ_ONLY?el("div",{cls:"row"},[
+          el("input",{placeholder:"ESPN League ID",value:st.cfg.espnId||"",style:"width:120px",onchange:e=>{st.cfg.espnId=e.target.value.trim();save()}}),
+          el("input",{placeholder:"espn_s2 (2024/25)",value:st.cfg.s2||"",style:"width:120px",onchange:e=>{st.cfg.s2=e.target.value.trim();save()}}),
+          el("input",{placeholder:"SWID {XXXX}",value:st.cfg.swid||"",style:"width:110px",onchange:e=>{st.cfg.swid=e.target.value.trim();save()}}),
+          el("button",{cls:"blu",txt:"Sync "+selYr,onclick:()=>syncESPN(selYr)}),
+          el("button",{cls:"pri",txt:"Sync All Seasons",onclick:syncAllSeasons})
+        ]):el("span",{cls:"mut",txt:"Read-Only League View"})
+      ]),
+      el("div",{cls:"row",style:"gap:8px"},[
+        ["standings","1. Standings & Seeding"],["bracket","2. Playoffs & Final Results"],["weeks","3. Weekly Scores (Wk "+selWk+")"],["keepers","4. Keepers & Draft Board"]
+      ].map(([v,lbl])=>el("button",{cls:subView===v?"sel":"",txt:lbl,onclick:()=>{subView=v;render()}})))
+    ]));
+
+    if(subView==="standings"){
+      const cPad="padding:6px 5px;font-size:12.5px;white-space:nowrap";
+      const inpSt="width:46px;padding:5px 4px;text-align:center;font-weight:700;font-size:13px";
+
+      const stLeft=el("div",{cls:"card scr",style:"padding:14px"},[
+        el("div",{cls:"row btw",style:"margin-bottom:10px"},[
+          el("strong",{style:"font-size:1rem",txt:"📋 "+selYr+" Standings & Seeding"}),
+          el("span",{cls:"mut",txt:"1–5 = Record • #6 = Pts Wild Card"})
+        ]),
+        el("table",{},[
+          el("thead",{},[el("tr",{},["#","Manager","W","L","T","Win %","Reg PF","Seed","Ovr"].map((h,i)=>el("th",{cls:i>1&&i<8?"num":"",style:cPad+(i>=2&&i<=4?";text-align:center":""),txt:h})))]),
+          el("tbody",{},stData.byRec.map(t=>{
+            const m=st.mgrs[t.idx],r=rows[t.idx];
+            const badge=t.finalSeed<=5?el("span",{cls:"bdg g",txt:"#"+t.finalSeed+" Std"}):t.finalSeed===6?el("span",{cls:"bdg a",txt:"#6 WC"}):el("span",{cls:"bdg m",txt:"#"+t.finalSeed});
+            return el("tr",{},[
+              el("td",{style:cPad,txt:String(t.stRank)}),
+              el("td",{style:cPad},[el("strong",{txt:m.mgr}),el("div",{cls:"mut",style:"font-size:11px",txt:m.team})]),
+              el("td",{style:cPad+";text-align:center"},[el("input",{type:"number",value:r.win||0,style:inpSt,onchange:e=>{r.win=+e.target.value||0;save();render()}})]),
+              el("td",{style:cPad+";text-align:center"},[el("input",{type:"number",value:r.loss||0,style:inpSt,onchange:e=>{r.loss=+e.target.value||0;save();render()}})]),
+              el("td",{style:cPad+";text-align:center"},[el("input",{type:"number",value:r.tie||0,style:"width:40px;padding:5px 4px;text-align:center;font-weight:700;font-size:13px",onchange:e=>{r.tie=+e.target.value||0;save();render()}})]),
+              el("td",{cls:"num",style:cPad,txt:(t.pct*100).toFixed(1)+"%"}),
+              el("td",{cls:"num",style:cPad,txt:t.pf.toFixed(1)}),
+              el("td",{cls:"num",style:cPad},[badge]),
+              el("td",{style:cPad},[el("input",{type:"number",placeholder:"—",value:r.ovSeed||"",style:"width:42px;padding:5px 4px;text-align:center;font-size:12px",onchange:e=>{r.ovSeed=+e.target.value||0;save();render()}})])
+            ]);
+          }))
+        ])
+      ]);
+
+      const wkRows=Array.from({length:13},(_,wi)=>{
+        let best=-1,winIdx=-1;
+        rows.forEach((r,idx)=>{const v=+r.w[wi]||0;if(v>best){best=v;winIdx=idx}});
+        return{wk:wi+1,winIdx,pts:best>0?best:0};
+      });
+      const playedWks=wkRows.filter(x=>x.pts>0);
+      const minHiPts=playedWks.length?Math.min(...playedWks.map(x=>x.pts)):-1;
+
+      const wkRight=el("div",{cls:"card scr",style:"padding:14px"},[
+        el("div",{cls:"row btw",style:"margin-bottom:10px"},[
+          el("strong",{style:"font-size:1rem",txt:"🔥 "+selYr+" Weekly Highs (Wks 1–13)"}),
+          el("span",{cls:"bdg a",txt:"Lowest High = At Risk"})
+        ]),
+        el("table",{},[
+          el("thead",{},[el("tr",{},["Week","High Scorer","Points","Share Status"].map((h,i)=>el("th",{cls:i===2?"num":"",style:cPad,txt:h})))]),
+          el("tbody",{},wkRows.map(w=>{
+            const isLow=w.pts>0&&w.pts===minHiPts;
+            const rowBg=isLow?"background:var(--r2)":"";
+            return el("tr",{style:rowBg},[
+              el("td",{style:cPad,txt:"Wk "+w.wk}),
+              el("td",{style:cPad},[w.winIdx>=0?el("strong",{txt:st.mgrs[w.winIdx].mgr}):el("span",{cls:"mut",txt:"Pending"})]),
+              el("td",{cls:"num "+(w.pts>0?(isLow?"neg":"pos"):"mut"),style:cPad,txt:w.pts>0?w.pts.toFixed(2):"—"}),
+              el("td",{style:cPad},[
+                w.pts<=0 ? el("span",{cls:"mut",txt:"Unplayed"})
+                : isLow ? el("span",{cls:"bdg r",txt:"⚠️ Lowest High (At Risk)"})
+                : el("span",{cls:"bdg g",txt:"+1 Share Safe"})
+              ])
+            ]);
+          }))
+        ])
+      ]);
+
+      app.append(el("div",{style:"display:grid;grid-template-columns:minmax(480px,1.45fr) minmax(350px,1fr);gap:14px;align-items:start"},[stLeft,wkRight]));
+    }
+
+    if(subView==="bracket"){
+      if(det&&det.rounds&&det.rounds.w1){
+        const rd=det.rounds,w14=r=>+r.w[13]||0,w15=r=>+r.w[14]||0,wFin=r=>(+r.w[15]||0)+(+r.w[16]||0);
+        app.append(el("div",{cls:"card"},[
+          el("div",{cls:"row btw",style:"margin-bottom:12px"},[el("strong",{txt:selYr+" 3-Round Eliminator Playoff Flow"}),el("span",{cls:"bdg "+(det.hasPlayoffs?"g":"a"),txt:det.hasPlayoffs?"Finals Complete (Wk 17)":rd.has16?"Finals In Progress (Wk 16 Logged — Awaiting Wk 17)":rd.has14?"Playoffs In Progress":"Awaiting Week 14"})]),
+          el("div",{cls:"grid3"},[
+            el("div",{},[
+              el("div",{cls:"mut",style:"font-weight:700;margin-bottom:8px",txt:"ROUND 1 — WEEK 14"}),
+              bracketBox("W1: #1 vs #2","Winner → Finals Bye",rd.w1,w14,1,rd.has14),
+              bracketBox("W2: Championship Shootout","Low "+rd.drop2+" → L2",rd.w2,w14,rd.w2.length-rd.drop2,rd.has14),
+              bracketBox("L1: Consolation Shootout","Low "+rd.drop2+" → Bottom",rd.l1,w14,rd.l1.length-rd.drop2,rd.has14)
+            ]),
+            el("div",{},[
+              el("div",{cls:"mut",style:"font-weight:700;margin-bottom:8px",txt:"ROUND 2 — WEEK 15"}),
+              bracketBox("W3: Championship Semis","Top "+(rd.w3.length-rd.w3DropN)+" → 1st–4th",rd.w3,w15,rd.w3.length-rd.w3DropN,rd.has15,"Awaiting Week 14 results"),
+              bracketBox("L2: Consolation Semis","Top "+(rd.l2.length-rd.drop2)+" → 5th–8th",rd.l2,w15,rd.l2.length-rd.drop2,rd.has15,"Awaiting Week 14 results")
+            ]),
+            el("div",{},[
+              el("div",{cls:"mut",style:"font-weight:700;margin-bottom:8px",txt:"FINALS — WEEKS 16 & 17 COMBINED"+(rd.has16&&!rd.has17?" (LIVE AFTER WK 16)":"")}),
+              bracketBox("🏆 Championship Bracket (1st–4th)","Top 3 Win Shares",rd.f1,wFin,3,rd.has16,"Awaiting Week 15 results"),
+              bracketBox("🎖 Consolation Bracket (5th–8th)","5th Gets +1 Share",rd.f2,wFin,1,rd.has16,"Awaiting Week 15 results"),
+              bracketBox("🪜 Bottom Bracket","Last Pays -1 Share",rd.f3,wFin,rd.f3.length-1,rd.has16,"Awaiting Week 15 results")
+            ])
+          ])
+        ]));
+        const done=det.hasPlayoffs;
+        const N=st.cfg.teams,tri=r=>(r*(r+1))/2;
+        const pSh=st.cfg.years===1?[10,6,2]:st.cfg.years===3?[7,4,1]:[8,4,2];
+        const poSlots=done?det.po:Array.from({length:N},(_,i)=>({
+          idx:-1,rank:i+1,stPts:tri(N-1-i),
+          pick:N===8?[7,6,5,1,2,3,4,8][i]:N===10?[9,8,7,1,2,3,4,5,6,10][i]:N===12?[11,10,9,1,2,3,4,5,6,7,8,12][i]:[13,12,11,1,2,3,4,5,6,7,8,9,10,14][i]
+        }));
+
+        const poCard=el("div",{cls:"card scr"},[
+          el("div",{cls:"row btw",style:"margin-bottom:8px"},[
+            el("strong",{txt:"🏆 "+selYr+" Final Playoff Standings"}),
+            el("span",{cls:"bdg "+(done?"g":"a"),txt:done?"Shares: "+pSh.join(" / "):"Pending Finals (Wk 17)"})
+          ]),
+          el("table",{},[
+            el("thead",{},[el("tr",{},["Finish","Manager","Std Pts","Next Pick","Playoff Sh"].map((h,i)=>el("th",{cls:i>1?"num":"",txt:h})))]),
+            el("tbody",{},poSlots.map(p=>{
+              const m=p.idx>=0?st.mgrs[p.idx]:null;
+              const sh=done&&p.rank<=3?pSh[p.rank-1]:0;
+              return el("tr",{},[
+                el("td",{txt:"#"+p.rank}),
+                el("td",{cls:m?"":"mut",txt:m?m.mgr:"TBD"}),
+                el("td",{cls:"num",txt:String(p.stPts)}),
+                el("td",{cls:"num",txt:"Pick #"+p.pick}),
+                el("td",{cls:"num "+(sh>0?"pos":"mut"),txt:done?String(sh):"—"})
+              ]);
+            }))
+          ])
+        ]);
+
+        const ptCard=el("div",{cls:"card scr"},[
+          el("div",{cls:"row btw",style:"margin-bottom:8px"},[
+            el("strong",{txt:"🔥 "+selYr+" Season Total Points (Wks 1–17)"}),
+            el("span",{cls:"bdg "+(done?"g":"a"),txt:done?"Shares: "+pSh.join(" / "):"Live • Shares Lock Wk 17"})
+          ]),
+          el("table",{},[
+            el("thead",{},[el("tr",{},["Rank","Manager","Total Pts","Behind","Points Sh"].map((h,i)=>el("th",{cls:i>1?"num":"",txt:h})))]),
+            el("tbody",{},det.sPts.map((p,i)=>{
+              const m=st.mgrs[p.idx],sh=done&&i<3?pSh[i]:0,diff=i===0?"Leader":"-"+(det.sPts[0].tot-p.tot).toFixed(1);
+              return el("tr",{},[
+                el("td",{txt:"#"+(i+1)}),
+                el("td",{txt:m.mgr}),
+                el("td",{cls:"num",txt:p.tot.toFixed(2)}),
+                el("td",{cls:"num mut",txt:diff}),
+                el("td",{cls:"num "+(sh>0?"pos":"mut"),txt:done?String(sh):"—"})
+              ]);
+            }))
+          ])
+        ]);
+
+        app.append(el("div",{cls:"grid2"},[poCard,ptCard]));
+
+        if(done){
+          const lastPo=det.po[det.po.length-1],fifthPo=det.po.find(p=>p.rank===5);
+          const lowWk=det.wkList.length===13?[...det.wkList].sort((a,b)=>a.pts-b.pts)[0]:null;
+          let zeroRec=null;
+          if(lowWk){
+            const baseAnn=Array(st.cfg.teams).fill(0);
+            det.wkList.forEach(w=>baseAnn[w.idx]+=1);
+            det.po.forEach(p=>{if(p.rank<=3)baseAnn[p.idx]+=pSh[p.rank-1]});
+            if(lastPo&&fifthPo){baseAnn[lastPo.idx]-=1;baseAnn[fifthPo.idx]+=1}
+            det.sPts.slice(0,3).forEach((p,i)=>baseAnn[p.idx]+=pSh[i]);
+            const elig=det.sPts.filter(p=>baseAnn[p.idx]===0);
+            if(elig.length)zeroRec=elig[0];
+          }
+          const trItems=[];
+          if(lastPo&&fifthPo){
+            trItems.push(el("div",{cls:"b-row"},[
+              el("span",{},[el("span",{cls:"bdg a",style:"margin-right:6px",txt:"Consolation Bonus"}),el("strong",{txt:st.mgrs[fifthPo.idx].mgr+" (#5)"}),el("span",{cls:"mut",txt:" receives +1 share from "}),el("strong",{txt:st.mgrs[lastPo.idx].mgr+" (#"+lastPo.rank+" Last)"})]),
+              el("span",{cls:"pos",txt:"+1 / -1 Share"})
+            ]));
+          }
+          if(lowWk){
+            trItems.push(el("div",{cls:"b-row"},[
+              el("span",{},[
+                el("span",{cls:"bdg a",style:"margin-right:6px",txt:"Lowest Wk High (Wk "+lowWk.w+": "+lowWk.pts.toFixed(1)+" pts)"}),
+                zeroRec
+                  ? el("span",{},[el("strong",{txt:st.mgrs[zeroRec.idx].mgr}),el("span",{cls:"mut",txt:" (top scorer with 0 shares: "+zeroRec.tot.toFixed(1)+" pts) takes +1 share from "}),el("strong",{txt:st.mgrs[lowWk.idx].mgr})])
+                  : el("span",{cls:"mut",txt:"Every team won at least 1 share — "+st.mgrs[lowWk.idx].mgr+" keeps the Wk "+lowWk.w+" share"})
+              ]),
+              el("span",{cls:zeroRec?"pos":"mut",txt:zeroRec?"+1 / -1 Share":"No Transfer"})
+            ]));
+          }
+          if(trItems.length){
+            app.append(el("div",{cls:"card"},[
+              el("strong",{txt:"🔄 "+selYr+" Annual Share Transfers"}),
+              el("div",{style:"margin-top:8px"},trItems)
+            ]));
+          }
+        }
+      }else{
+        app.append(el("div",{cls:"card"},[el("span",{cls:"mut",txt:"Sync or enter scores first to view the playoff bracket."})]));
+      }
+    }
+
+    if(subView==="weeks"){
+      const wkHi=Math.max(0,...rows.map(r=>+r.w[selWk-1]||0));
+      app.append(el("div",{cls:"card"},[
+        el("div",{cls:"row",style:"gap:5px;margin-bottom:14px"},Array.from({length:17},(_,i)=>el("button",{cls:selWk===i+1?"sel":"",style:"padding:5px 9px",txt:(i<13?"W":"P")+(i+1),onclick:()=>{selWk=i+1;render()}}))),
+        el("div",{cls:"row btw",style:"margin-bottom:10px"},[el("strong",{txt:selYr+" — Week "+selWk+(selWk<=13?" (Regular Season)":" (Playoffs)")}),el("span",{cls:"mut",txt:"Edit scores directly below"})]),
+        el("table",{},[
+          el("thead",{},[el("tr",{},["Seed","Manager","Team","Week "+selWk+" Score","Status","Season Total"].map((h,i)=>el("th",{cls:i===3||i===5?"num":"",txt:h})))]),
+          el("tbody",{},stData.seeded.map(s=>{
+            const r=rows[s.idx],m=st.mgrs[s.idx],val=+r.w[selWk-1]||0,tot=r.w.reduce((a,b)=>a+(+b||0),0);
+            const isHi=wkHi>0&&val===wkHi&&selWk<=13;
+            return el("tr",{},[
+              el("td",{txt:"#"+s.finalSeed}),el("td",{txt:m.mgr}),el("td",{cls:"mut",txt:m.team}),
+              el("td",{cls:"num"},[el("input",{type:"number",step:"any",value:val||"",style:"width:85px;text-align:right",onchange:e=>{r.w[selWk-1]=+e.target.value||0;save();render()}})]),
+              el("td",{},[isHi?el("span",{cls:"bdg g",txt:"🔥 Weekly High (+1 sh)"}):el("span",{cls:"mut",txt:"—"})]),
+              el("td",{cls:"num",txt:tot.toFixed(2)})
+            ]);
+          }))
+        ])
+      ]));
+    }
+
+    if(subView==="keepers"){
+      const nextYr=selYr+1;
+      if(!st.keepers[nextYr])st.keepers[nextYr]={};
+      const N=st.cfg.teams;
+      const done=det&&det.hasPlayoffs;
+      const slots=done?det.po.map(p=>({pick:p.pick,finish:"#"+p.rank,idx:p.idx})).sort((a,b)=>a.pick-b.pick):Array.from({length:N},(_,i)=>({pick:i+1,finish:"TBD",idx:-1}));
+      app.append(el("div",{cls:"card scr"},[
+        el("div",{cls:"row btw",style:"margin-bottom:10px"},[
+          el("strong",{style:"font-size:1.05rem",txt:"🎯 "+nextYr+" Draft Order & Keeper Tracker (Based on "+selYr+" Results)"}),
+          el("span",{cls:"bdg "+(done?"g":"a"),txt:done?"Draft Order Locked":"Order Locks After "+selYr+" Finals"})
+        ]),
+        el("table",{},[
+          el("thead",{},[el("tr",{},["Draft Pick","Manager","Team",selYr+" Finish","Keeper Player","Keeper Round Cost"].map(h=>el("th",{txt:h})))]),
+          el("tbody",{},slots.map(sl=>{
+            const m=sl.idx>=0?st.mgrs[sl.idx]:null;
+            const kKey=sl.idx>=0?String(sl.idx):"pick_"+sl.pick;
+            if(!st.keepers[nextYr][kKey])st.keepers[nextYr][kKey]={player:"",round:""};
+            const kObj=st.keepers[nextYr][kKey];
+            return el("tr",{},[
+              el("td",{},[el("strong",{cls:"pos",txt:"Pick #"+sl.pick})]),
+              el("td",{cls:m?"":"mut",txt:m?m.mgr:"TBD"}),
+              el("td",{cls:"mut",txt:m?m.team:"—"}),
+              el("td",{txt:sl.finish}),
+              el("td",{},[READ_ONLY?el("span",{txt:kObj.player||"—"}):el("input",{placeholder:"Player Name",value:kObj.player,style:"width:180px",onchange:e=>{kObj.player=e.target.value;save()}})]),
+              el("td",{},[READ_ONLY?el("span",{txt:kObj.round||"—"}):el("input",{placeholder:"e.g. Round 3",value:kObj.round,style:"width:120px",onchange:e=>{kObj.round=e.target.value;save()}})])
+            ]);
+          }))
+        ])
+      ]));
+    }
+  }
+
+  if(tab==="races"){
+    const byCC=[...d.teams].sort((a,b)=>b.poPts-a.poPts);
+    const byStud=[...d.teams].sort((a,b)=>b.studPts-a.studPts||b.totPts-a.totPts);
+    const byDud=[...d.teams].sort((a,b)=>b.dudPts-a.dudPts||a.totPts-b.totPts);
+    app.append(el("div",{cls:"grid3"},[
+      el("div",{cls:"card"},[
+        el("div",{cls:"row btw",style:"margin-bottom:8px"},[el("strong",{txt:"🎯 Captain Clutch Leaderboard"}),el("span",{cls:"bdg g",txt:(st.cfg.years===5?"3":"1")+" Sh Prize"})]),
+        el("table",{},[
+          el("thead",{},[el("tr",{},["#","Manager","Playoff Pts"].map((h,i)=>el("th",{cls:i>1?"num":"",txt:h})))]),
+          el("tbody",{},byCC.map((t,i)=>el("tr",{},[el("td",{txt:i===0&&t.poPts>0?"🥇":"#"+(i+1)}),el("td",{txt:t.mgr}),el("td",{cls:"num "+(i===0&&t.poPts>0?"pos":""),txt:t.poPts.toFixed(2)})])))
+        ])
+      ]),
+      el("div",{cls:"card"},[
+        el("div",{cls:"row btw",style:"margin-bottom:8px"},[el("strong",{txt:"⚡ Stud Leaderboard (Highs)"}),el("span",{cls:"bdg g",txt:"Takes +1 Sh Yr "+st.cfg.years})]),
+        el("table",{},[
+          el("thead",{},[el("tr",{},["#","Manager","Stud Pts"].map((h,i)=>el("th",{cls:i>1?"num":"",txt:h})))]),
+          el("tbody",{},byStud.map((t,i)=>el("tr",{},[el("td",{txt:i===0&&t.studPts>0?"⚡":"#"+(i+1)}),el("td",{txt:t.mgr}),el("td",{cls:"num pos",txt:String(t.studPts)})])))
+        ])
+      ]),
+      el("div",{cls:"card"},[
+        el("div",{cls:"row btw",style:"margin-bottom:8px"},[el("strong",{txt:"💀 Dud Leaderboard (Lows)"}),el("span",{cls:"bdg r",txt:"Pays -1 Sh Yr "+st.cfg.years})]),
+        el("table",{},[
+          el("thead",{},[el("tr",{},["#","Manager","Dud Pts"].map((h,i)=>el("th",{cls:i>1?"num":"",txt:h})))]),
+          el("tbody",{},byDud.map((t,i)=>el("tr",{},[el("td",{txt:i===0&&t.dudPts>0?"💀":"#"+(i+1)}),el("td",{txt:t.mgr}),el("td",{cls:"num neg",txt:String(t.dudPts)})])))
+        ])
+      ])
+    ]));
+    app.append(el("div",{cls:"grid2"},[
+      el("div",{cls:"card"},[el("strong",{txt:"Top 10 Highest Scores (Wks 1–17)"}),el("table",{style:"margin-top:8px"},[
+        el("thead",{},[el("tr",{},["#","Manager","Season/Wk","Score","Pts"].map((h,i)=>el("th",{cls:i>2?"num":"",txt:h})))]),
+        el("tbody",{},d.studs.map((g,i)=>el("tr",{},[el("td",{txt:String(i+1)}),el("td",{txt:st.mgrs[g.idx].mgr}),el("td",{txt:g.yr+" Wk "+g.wk}),el("td",{cls:"num pos",txt:g.pts.toFixed(2)}),el("td",{cls:"num",txt:"+"+g.ptsAwd})])))
+      ])]),
+      el("div",{cls:"card"},[el("strong",{txt:"Top 10 Lowest Scores (Wks 1–17)"}),el("table",{style:"margin-top:8px"},[
+        el("thead",{},[el("tr",{},["#","Manager","Season/Wk","Score","Pts"].map((h,i)=>el("th",{cls:i>2?"num":"",txt:h})))]),
+        el("tbody",{},d.duds.map((g,i)=>el("tr",{},[el("td",{txt:String(i+1)}),el("td",{txt:st.mgrs[g.idx].mgr}),el("td",{txt:g.yr+" Wk "+g.wk}),el("td",{cls:"num neg",txt:g.pts.toFixed(2)}),el("td",{cls:"num",txt:"+"+g.ptsAwd})])))
+      ])])
+    ]));
+  }
+
+  if(tab==="stocks"){
+    const dt=el("input",{type:"date"}),tk=el("input",{placeholder:"Ticker (NVDA)",style:"width:105px"}),qt=el("input",{type:"number",step:"any",placeholder:"Shares",style:"width:85px"}),bp=el("input",{type:"number",step:"any",placeholder:"Buy $",style:"width:85px"}),cp=el("input",{type:"number",step:"any",placeholder:"Curr $",style:"width:85px"});
+    app.append(el("div",{cls:"card"},[
+      el("div",{cls:"row btw",style:"margin-bottom:12px"},[
+        el("strong",{txt:"Stock Portfolio (15% Capital Gains Tax Deducted on Net Gains)"}),
+        el("div",{cls:"row"},[el("span",{cls:"mut",txt:"Remaining Cash: "+usd(d.remCash)}),el("button",{cls:"blu",txt:"Refresh Live Prices",onclick:refreshStockPrices})])
+      ]),
+      el("div",{cls:"row",style:"margin-bottom:12px"},[dt,tk,qt,bp,cp,el("button",{cls:"pri",txt:"+ Add Stock",onclick:()=>{if(!tk.value||!+qt.value)return;st.stocks.push({dt:dt.value,tk:tk.value.toUpperCase(),q:+qt.value,b:+bp.value||0,c:+cp.value||+bp.value||0});save();render()}})]),
+      el("table",{},[
+        el("thead",{},[el("tr",{},["Date","Ticker","Shares","Buy $","Curr $","Cost","Value","Gain/Loss",""].map((h,i)=>el("th",{cls:i>1&&i<8?"num":"",txt:h})))]),
+        el("tbody",{},st.stocks.map((s,i)=>{const c=s.q*s.b,v=s.q*s.c,g=v-c;return el("tr",{},[
+          el("td",{txt:s.dt||"—"}),el("td",{txt:s.tk}),
+          el("td",{cls:"num"},[el("input",{type:"number",step:"any",value:s.q,style:"width:70px;text-align:right",onchange:e=>{s.q=+e.target.value||0;save();render()}})]),
+          el("td",{cls:"num"},[el("input",{type:"number",step:"any",value:s.b,style:"width:75px;text-align:right",onchange:e=>{s.b=+e.target.value||0;save();render()}})]),
+          el("td",{cls:"num"},[el("input",{type:"number",step:"any",value:s.c,style:"width:75px;text-align:right",onchange:e=>{s.c=+e.target.value||0;save();render()}})]),
+          el("td",{cls:"num",txt:usd(c)}),el("td",{cls:"num",txt:usd(v)}),
+          el("td",{cls:"num "+(g>=0?"pos":"neg"),txt:(g>=0?"+":"")+usd(g)}),
+          el("td",{},[el("button",{txt:"X",onclick:()=>{st.stocks.splice(i,1);save();render()}})])
+        ])}))
+      ])
+    ]));
+  }
+
+  if(tab==="rules"){
+    const c=st.cfg,Y=c.years,N=c.teams,totSh=Y*50,startCap=c.dues*N*Y;
+    const pPay=Y===1?[10,6,2]:Y===3?[7,4,1]:[8,4,2];
+    const ccSh=Y===5?3:1;
+    const racePay=Y===3?[10,6,3]:Y===5?[12,6,3]:[];
+    const tri=r=>(r*(r+1))/2;
+    const pickArr=N===8?[7,6,5,1,2,3,4,8]:N===10?[9,8,7,1,2,3,4,5,6,10]:N===12?[11,10,9,1,2,3,4,5,6,7,8,12]:[13,12,11,1,2,3,4,5,6,7,8,9,10,14];
+
+    const rCard=(title,badge,items)=>el("div",{cls:"card"},[
+      el("div",{cls:"row btw",style:"margin-bottom:10px"},[el("strong",{style:"font-size:1.05rem",txt:title}),badge?el("span",{cls:"bdg g",txt:badge}):null]),
+      ...items.map(it=>el("div",{style:"margin-bottom:7px;font-size:13.5px"},[
+        it.b?el("strong",{txt:it.b+" "}):null,
+        el("span",{cls:it.m?"mut":"",txt:it.t})
+      ]))
+    ]);
+
+    app.append(el("div",{cls:"grid2"},[
+      rCard("💰 1. Buy-In & After-Tax Stock Pot",totSh+" Total Shares",[
+        {b:"Upfront Buy-In:",t:`${usd(c.dues)}/yr × ${Y} year${Y>1?"s":""} = ${usd(c.dues*Y)} per manager (${usd(startCap)} total starting pot).`},
+        {b:"Total Share Pool:",t:`50 shares/year × ${Y} year${Y>1?"s":""} = ${totSh} total shares (Initial Par Value: ${usd(startCap/totSh)}/share).`},
+        {b:"15% Capital Gains Reserve:",t:"Live League Value = Current Stock Value + Uninvested Cash − 15% of any net positive stock gains (reserved for long-term capital gains tax)."},
+        {b:"Final Payout:",t:`At the end of Year ${Y}, the net after-tax fund is divided by ${totSh} shares and paid out proportionally to each manager's share total.`}
+      ]),
+      rCard("📊 2. How Shares Are Earned ("+Y+"-Yr Format)","50 Shares / Year",[
+        {b:"Weekly High Scores (Wks 1–13):",t:"1 share per week (13 shares/yr) awarded to the highest single-week scorer."},
+        {b:"Playoff Finish:",t:`1st Place = ${pPay[0]} sh, 2nd Place = ${pPay[1]} sh, 3rd Place = ${pPay[2]} sh (${pPay.reduce((a,b)=>a+b,0)} sh/yr).`},
+        {b:"Season Total Points (Wks 1–17):",t:`1st Place = ${pPay[0]} sh, 2nd Place = ${pPay[1]} sh, 3rd Place = ${pPay[2]} sh (includes playoff weeks).`},
+        {b:"Captain Clutch:",t:`${ccSh} share${ccSh>1?"s":""} awarded to the manager with the most cumulative playoff points (Wks 14–17) across the ${Y}-year cycle.`},
+        Y>1?{b:`${Y}-Year Points & Standings Races:`,t:`1st = ${racePay[0]} sh, 2nd = ${racePay[1]} sh, 3rd = ${racePay[2]} sh in each race (unlocked after Year ${Y}).`}:null
+      ].filter(Boolean))
+    ]));
+
+    app.append(el("div",{cls:"grid2"},[
+      rCard("🔄 3. Automatic Share Transfers","Zero-Sum Rules",[
+        {b:"Lowest Weekly High Transfer (Annual):",t:"At the end of each season (Wks 1–17), whichever weekly high score (Wks 1–13) was the lowest transfers its 1 share to the highest-scoring manager (Wks 1–17) who finished the year with 0 shares."},
+        {b:"Consolation Winner Transfer (Annual):",t:`Last place (#${N}) transfers 1 share to the 5th-place finisher (Consolation Bracket winner).`},
+        Y>1?{b:`Stud vs. Dud Transfer (End of Year ${Y}):`,t:"Every single-week score (Wks 1–17) across all seasons competes for the Top 10 Highest (Stud) and Top 10 Lowest (Dud) leaderboards (#1 = 10 pts down to #10 = 1 pt). After Year "+Y+", the Stud points leader takes 1 share from the Dud points leader."}:null
+      ].filter(Boolean)),
+      rCard("🏈 4. Playoff Seeding & 3-Round Eliminator","Weeks 14–17",[
+        {b:"Regular Season Seeding:",t:"Seeds 1–5 go to the top 5 teams by W–L–T record (tiebreaker: Regular Season Points For). Seed #6 is the Points Wild Card—awarded to the highest-scoring team (Wks 1–13) outside the top 5."},
+        {b:"Round 1 (Week 14):",t:"Seeds #1 vs. #2 play for a Week 15 bye straight to the Championship Finals (loser drops to W3). Remaining upper and lower groups play eliminator shootouts where the lowest scorer(s) drop down."},
+        {b:"Round 2 (Week 15):",t:"Group shootouts determine who advances to the 1st–4th Championship Finals, 5th–8th Consolation Bracket, and Bottom Bracket."},
+        {b:"Finals (Weeks 16 & 17):",t:"2-week combined score determines final finishing order, Standings Race points, and next year's anti-tanking draft order."}
+      ])
+    ]));
+
+    app.append(el("div",{cls:"card scr"},[
+      el("div",{cls:"row btw",style:"margin-bottom:8px"},[
+        el("strong",{style:"font-size:1.05rem",txt:"🎯 5. Final Standings Points & Anti-Tanking Draft Order ("+N+" Teams)"}),
+        el("span",{cls:"mut",txt:"4th place (top non-casher) earns Pick #1; Last place gets Pick #"+N})
+      ]),
+      el("table",{},[
+        el("thead",{},[el("tr",{},["Final Playoff Finish","Standings Race Points","Next Season Draft Pick","Annual Playoff Payout"].map((h,i)=>el("th",{cls:i>0?"num":"",txt:h})))]),
+        el("tbody",{},Array.from({length:N},(_,i)=>{
+          const shTxt=i<3?`${pPay[i]} Shares`:i===4?"+1 Share (from #"+N+")":i===N-1?"-1 Share (to #5)":"0 Shares";
+          return el("tr",{},[
+            el("td",{txt:"#"+(i+1)+(i===0?" (Champion)":i===3?" (Top Non-Casher)":i===4?" (Consolation Winner)":i===N-1?" (Last Place)":"")}),
+            el("td",{cls:"num",txt:String(tri(N-1-i))+" pts"}),
+            el("td",{cls:"num "+(pickArr[i]===1?"pos":""),txt:"Pick #"+pickArr[i]}),
+            el("td",{cls:"num "+(i<3||i===4?"pos":i===N-1?"neg":"mut"),txt:shTxt})
+          ]);
+        }))
+      ])
+    ]));
+
+    if(st.cfg.houseNotes&&st.cfg.houseNotes.trim()){
+      app.append(el("div",{cls:"card"},[
+        el("strong",{style:"font-size:1.05rem",txt:"📝 Commissioner House Rules & Notes"}),
+        el("pre",{style:"white-space:pre-wrap;font-family:inherit;margin-top:8px;color:var(--t);font-size:13.5px",txt:st.cfg.houseNotes})
+      ]));
+    }
+  }
+
+  if(tab==="mgrs"){
+    const fromSel=el("select",{},st.mgrs.map((m,i)=>el("option",{value:i,txt:m.mgr})));
+    const toSel=el("select",{},st.mgrs.map((m,i)=>el("option",{value:i,selected:i===1,txt:m.mgr})));
+    const trShInp=el("input",{type:"number",step:"any",min:"0.5",placeholder:"Shares",style:"width:85px"});
+    const trRsInp=el("input",{placeholder:"Trade Note (e.g. Traded 2027 1st + 2 shares for Chase)",style:"flex:1;min-width:200px"});
+
+    app.append(el("div",{cls:"card"},[
+      el("div",{cls:"row btw",style:"margin-bottom:8px"},[
+        el("strong",{style:"font-size:1.05rem",txt:"🤝 Side Trades & Share Transfers (Manager A → Manager B)"}),
+        el("span",{cls:"mut",txt:"Zero-sum transfer keeps total league shares constant"})
+      ]),
+      el("div",{cls:"row",style:"margin:10px 0"},[
+        el("span",{cls:"mut",txt:"From:"}),fromSel,
+        el("span",{cls:"mut",txt:"To:"}),toSel,
+        trShInp,trRsInp,
+        el("button",{cls:"pri",txt:"+ Log Trade",onclick:()=>{
+          const fIdx=+fromSel.value,tIdx=+toSel.value,sh=Math.abs(+trShInp.value||0);
+          if(!sh)return alert("Enter number of shares to transfer.");
+          if(fIdx===tIdx)return alert("Select two different managers.");
+          st.adj.push({fromIdx:fIdx,toIdx:tIdx,sh,rs:trRsInp.value.trim()});
+          save();render();
+        }})
+      ]),
+      el("table",{},[
+        el("thead",{},[el("tr",{},["Transfer / Adjustment","Shares","Notes",""].map(h=>el("th",{txt:h})))]),
+        el("tbody",{},st.adj.length?st.adj.map((a,i)=>{
+          const isTrade=a.fromIdx!==undefined&&a.toIdx!==undefined;
+          const desc=isTrade
+            ? `${st.mgrs[a.fromIdx]?.mgr||"Mgr A"} → ${st.mgrs[a.toIdx]?.mgr||"Mgr B"}`
+            : `${st.mgrs[a.idx]?.mgr||"Mgr"} (Single Adj)`;
+          const shTxt=isTrade?`${a.sh} sh (-${a.sh} / +${a.sh})`:`${a.sh>0?"+":""}${a.sh} sh`;
+          return el("tr",{},[
+            el("td",{},[el("strong",{txt:desc})]),
+            el("td",{cls:"pos",txt:shTxt}),
+            el("td",{cls:"mut",txt:a.rs||"—"}),
+            el("td",{cls:"num"},[el("button",{txt:"✕",onclick:()=>{st.adj.splice(i,1);save();render()}})])
+          ]);
+        }):[el("tr",{},[el("td",{colspan:"4",cls:"mut",txt:"No side trades or share adjustments logged yet."})])])
+      ])
+    ]));
+
+    app.append(el("div",{cls:"card"},[
+      el("strong",{style:"font-size:1.05rem",txt:"📝 Custom Commissioner House Rules (Displayed on League Rules Tab)"}),
+      el("div",{cls:"mut",style:"margin:4px 0 8px",txt:"Add keeper eligibility, trade deadlines, or tiebreaker notes for your league mates:"}),
+      el("textarea",{rows:"4",placeholder:"e.g. Keepers cost 1 round earlier than drafted; max 2 years kept. Trade deadline is Week 11 kickoff...",value:st.cfg.houseNotes||"",style:"width:100%;background:var(--i);color:var(--t);border:1px solid var(--b);border-radius:8px;padding:8px;font-family:inherit;font-size:13px",oninput:e=>{st.cfg.houseNotes=e.target.value;save()}})
+    ]));
+
+    app.append(el("div",{cls:"card"},[
+      el("strong",{txt:"Edit Managers & Team Names"}),
+      el("table",{style:"margin-top:8px"},[
+        el("thead",{},[el("tr",{},["#","Manager","Team Name"].map(h=>el("th",{txt:h})))]),
+        el("tbody",{},st.mgrs.map((m,i)=>el("tr",{},[
+          el("td",{txt:String(i+1)}),
+          el("td",{},[el("input",{value:m.mgr,onchange:e=>{m.mgr=e.target.value;save()}})]),
+          el("td",{},[el("input",{value:m.team,onchange:e=>{m.team=e.target.value;save()}})])
+        ])))
+      ])
+    ]));
+  }
+  if(modalMgrIdx>=0&&d.teams[modalMgrIdx]){
+    const tm=d.teams[modalMgrIdx];
+    const buyIn=st.cfg.dues*st.cfg.years;
+    const eqVal=tm.totSh*d.shVal;
+    const netProfit=eqVal-buyIn;
+    const roiPct=buyIn>0?(netProfit/buyIn)*100:0;
+    const breakEvenSh=d.shVal>0?Math.ceil((buyIn/d.shVal)*10)/10:0;
+
+    let cW=0,cL=0,cT=0,champs=0,podiums=0,ptTitles=0,ptPodiums=0,wc6=0;
+    const allMgrGames=[],wkHighList=[];
+    const yrHist=yL.map(y=>{
+      const r=(st.scores[y]||[])[modalMgrIdx]||{win:0,loss:0,tie:0,w:[]};
+      cW+=(+r.win||0);cL+=(+r.loss||0);cT+=(+r.tie||0);
+      (r.w||[]).forEach((v,wi)=>{if(+v>0)allMgrGames.push({y,wk:wi+1,pts:+v})});
+      const yd=d.yrDetails[y];
+      if(yd){
+        yd.wkList.forEach(w=>{if(w.idx===modalMgrIdx)wkHighList.push(`${y} Wk ${w.w} (${w.pts.toFixed(1)})`)});
+        const sEntry=yd.stData.seeded.find(x=>x.idx===modalMgrIdx);
+        if(sEntry&&sEntry.finalSeed===6)wc6++;
+      }
+      const poEntry=yd&&yd.hasPlayoffs?yd.po.find(p=>p.idx===modalMgrIdx):null;
+      if(poEntry){if(poEntry.rank===1)champs++;if(poEntry.rank<=3)podiums++;}
+      const ptIdx=yd&&yd.hasPlayoffs?yd.sPts.findIndex(x=>x.idx===modalMgrIdx):-1;
+      if(ptIdx>=0){if(ptIdx===0)ptTitles++;if(ptIdx<3)ptPodiums++;}
+      return{y,rec:`${r.win||0}-${r.loss||0}${r.tie?"-"+r.tie:""}`,pts:tm.yrPts[y]||0,ptFin:ptIdx>=0?"#"+(ptIdx+1):"—",fin:poEntry?"#"+poEntry.rank:"—",sh:tm.yrSh[y]||0};
+    });
+
+    const avgPts=allMgrGames.length?(allMgrGames.reduce((a,g)=>a+g.pts,0)/allMgrGames.length):0;
+    const bestGm=[...allMgrGames].sort((a,b)=>b.pts-a.pts)[0];
+    const worstGm=[...allMgrGames].sort((a,b)=>a.pts-b.pts)[0];
+
+    const mgrTransfers=d.transferLogs.filter(l=>l.includes(tm.mgr));
+    st.adj.forEach(a=>{
+      if(a.fromIdx===modalMgrIdx)mgrTransfers.push(`Side Trade: Sent ${a.sh} sh to ${st.mgrs[a.toIdx]?.mgr||"Mgr"}${a.rs?" ("+a.rs+")":""}`);
+      if(a.toIdx===modalMgrIdx)mgrTransfers.push(`Side Trade: Received ${a.sh} sh from ${st.mgrs[a.fromIdx]?.mgr||"Mgr"}${a.rs?" ("+a.rs+")":""}`);
+      if(a.idx===modalMgrIdx)mgrTransfers.push(`Manual Adj: ${a.sh>0?"+":""}${a.sh} sh${a.rs?" ("+a.rs+")":""}`);
+    });
+
+    const trophies=[];
+    if(champs)trophies.push(el("span",{cls:"bdg g",txt:`🏆 ${champs}x Playoff Champ`}));
+    if(podiums)trophies.push(el("span",{cls:"bdg g",txt:`🥇 ${podiums}x Playoff Podium`}));
+    if(ptTitles)trophies.push(el("span",{cls:"bdg a",txt:`📈 ${ptTitles}x Points Champ`}));
+    if(ptPodiums)trophies.push(el("span",{cls:"bdg a",txt:`📊 ${ptPodiums}x Points Podium`}));
+    if(tm.wkSh)trophies.push(el("span",{cls:"bdg a",txt:`🔥 ${tm.wkSh}x Weekly High`}));
+    if(wc6)trophies.push(el("span",{cls:"bdg m",txt:`🎟 ${wc6}x #6 Pts Wild Card`}));
+    if(tm.ccSh)trophies.push(el("span",{cls:"bdg g",txt:`🎯 Captain Clutch`}));
+    if(!trophies.length)trophies.push(el("span",{cls:"mut",txt:"No trophies unlocked yet"}));
+
+    app.append(el("div",{cls:"modal-bg",onclick:e=>{if(e.target.className==="modal-bg"){modalMgrIdx=-1;render()}}},[
+      el("div",{cls:"modal"},[
+        el("div",{cls:"row btw",style:"margin-bottom:10px"},[
+          el("div",{cls:"row"},[el("span",{cls:"av",txt:ini(tm.mgr)}),el("div",{},[el("strong",{style:"font-size:1.25rem",txt:tm.mgr}),el("div",{cls:"mut",txt:`${tm.team} • Career Record: ${cW}-${cL}${cT?"-"+cT:""}`})])]),
+          el("button",{txt:"Close ✕",onclick:()=>{modalMgrIdx=-1;render()}})
+        ]),
+        el("div",{cls:"row",style:"gap:6px;margin-bottom:14px"},trophies),
+        el("div",{cls:"kpis",style:"grid-template-columns:repeat(3,1fr);margin-bottom:12px"},[
+          el("div",{cls:"subcard"},[
+            el("span",{cls:"mut",txt:"NET PROFIT / ROI"}),
+            el("b",{cls:netProfit>=0?"pos":"neg",style:"font-size:1.2rem;display:block",txt:(netProfit>=0?"+":"")+usd(netProfit)}),
+            el("span",{cls:"mut",txt:`${roiPct>=0?"+":""}${roiPct.toFixed(1)}% vs ${usd(buyIn)} buy-in`})
+          ]),
+          el("div",{cls:"subcard"},[
+            el("span",{cls:"mut",txt:"CURRENT EQUITY"}),
+            el("b",{cls:"pos",style:"font-size:1.2rem;display:block",txt:usd(eqVal)}),
+            el("span",{cls:"mut",txt:`${tm.totSh} sh (Break-even: ${breakEvenSh} sh)`})
+          ]),
+          el("div",{cls:"subcard"},[
+            el("span",{cls:"mut",txt:"WEEKLY SCORING AVG"}),
+            el("b",{style:"font-size:1.2rem;display:block",txt:avgPts?avgPts.toFixed(1)+" pts":"—"}),
+            el("span",{cls:"mut",txt:`Stud: +${tm.studPts} | Dud: -${tm.dudPts}`})
+          ])
+        ]),
+        el("div",{cls:"grid2",style:"margin-bottom:12px;gap:10px"},[
+          el("div",{cls:"subcard"},[
+            el("div",{cls:"mut",txt:"CAREER HIGH SINGLE WEEK"}),
+            el("strong",{cls:"pos",txt:bestGm?`${bestGm.pts.toFixed(2)} pts (${bestGm.y} Wk ${bestGm.wk})`:"—"})
+          ]),
+          el("div",{cls:"subcard"},[
+            el("div",{cls:"mut",txt:"CAREER LOW SINGLE WEEK"}),
+            el("strong",{cls:"neg",txt:worstGm?`${worstGm.pts.toFixed(2)} pts (${worstGm.y} Wk ${worstGm.wk})`:"—"})
+          ])
+        ]),
+        el("strong",{txt:"Season-by-Season History"}),
+        el("table",{style:"margin:6px 0 12px"},[
+          el("thead",{},[el("tr",{},["Season","Record","Total Pts","Pts Rank","Playoff Finish","Annual Shares"].map((h,i)=>el("th",{cls:i>1?"num":"",txt:h})))]),
+          el("tbody",{},yrHist.map(h=>el("tr",{},[
+            el("td",{txt:String(h.y)}),el("td",{txt:h.rec}),
+            el("td",{cls:"num",txt:h.pts>0?h.pts.toFixed(1):"—"}),
+            el("td",{cls:"num",txt:h.ptFin}),
+            el("td",{cls:"num",txt:h.fin}),
+            el("td",{cls:"num pos",txt:String(h.sh)})
+          ])))
+        ]),
+        wkHighList.length?el("div",{cls:"subcard",style:"margin-bottom:8px"},[
+          el("strong",{style:"font-size:12px",txt:"🔥 Weekly Highs Won: "}),
+          el("span",{cls:"mut",txt:wkHighList.join(" • ")})
+        ]):null,
+        mgrTransfers.length?el("div",{cls:"subcard"},[
+          el("strong",{style:"font-size:12px",txt:"🔄 Transfers & Side Trades:"}),
+          ...mgrTransfers.map(t=>el("div",{cls:"mut",style:"margin-top:3px",txt:"• "+t}))
+        ]):null
+      ])
+    ]));
+  }
+}
+render();
+</script>
+</body></html>
